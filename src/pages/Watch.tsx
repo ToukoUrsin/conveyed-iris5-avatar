@@ -18,8 +18,13 @@ export default function Watch() {
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [run]);
   const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
-  const state = stateOf(ticks);
-  const flagged = [...ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
+  const st0 = stateOf(ticks);
+  const state = st0 === "idle" && t > 0.5 ? "listening" : st0;
+  const flaggedNow = isRed(state) ? [...ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction)) : undefined;
+  const [sticky, setSticky] = useState<{ run: string; tick: Tick } | null>(null);
+  useEffect(() => { if (flaggedNow && run && (!sticky || sticky.run !== run.id)) setSticky({ run: run.id, tick: flaggedNow }); }, [flaggedNow, run]);
+  const flagged = sticky && run && sticky.run === run.id ? sticky.tick : undefined;
+  const [ended, setEnded] = useState(false);
   const lastScore = ticks.filter((k) => k.score !== null).slice(-1)[0];
 
   return (
@@ -45,10 +50,11 @@ export default function Watch() {
         <section className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div>
             <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Recorded briefings">
-              {runs.map((r, k) => <button key={r.id} role="tab" aria-selected={k === i} onClick={() => setI(k)} className={"rounded-full px-4 py-2 text-sm font-semibold " + (k === i ? "bg-ink text-white" : "bg-white shadow-sm")}>{r.title}</button>)}
+              {runs.map((r, k) => <button key={r.id} role="tab" aria-selected={k === i} onClick={() => { setI(k); setEnded(false); }} className={"rounded-full px-4 py-2 text-sm font-semibold " + (k === i ? "bg-ink text-white" : "bg-white shadow-sm")}>{r.title}</button>)}
             </div>
-            <InsetView src={run.video} poster={run.poster} inset={run.inset} vref={v} border={BORDER[state]}>
+            <InsetView src={run.video} poster={run.poster} inset={run.inset} vref={v} border={BORDER[state]} onEnded={() => setEnded(true)}>
               <div className="absolute left-3 top-3"><StatePill state={state} /></div>
+              {ended && <button onClick={() => { const el = v.current; if (el) { el.currentTime = 0; el.play(); setEnded(false); } }} className="absolute bottom-3 right-3 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">Replay</button>}
             </InsetView>
             <div className="mt-2 flex items-center justify-between text-sm text-mute">
               <span>Interpreter, as cropped from the broadcast</span>
@@ -64,11 +70,11 @@ export default function Watch() {
             <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6" style={{ boxShadow: "inset 4px 0 0 " + BORDER[state] }}>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-mute">
                 <span>Interpreter signed, read by IRIS 5</span>
-                {lastScore && lastScore.score !== null && <span className="font-mono text-sm normal-case tracking-normal text-ink">meaning match {Math.round(lastScore.score)}/100</span>}
+                
               </div>
               <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastSigned(run.signed, t, 1) || "…"}</p>
             </div>
-            {flagged && isRed(state) && <Report tick={flagged} where={run.where} />}
+            {flagged && <Report tick={flagged} where={run.where} />}
             <ul className="space-y-1.5 text-[15px] text-[#555]">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
             <p className="font-mono text-xs text-mute">Recorded run · {run.recorded}</p>
           </div>

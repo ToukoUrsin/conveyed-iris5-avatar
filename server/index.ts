@@ -85,7 +85,8 @@ async function serveStatic(req: Request, path: string) {
   let p = decodeURIComponent(path);
   if (p.includes("..")) return new Response("bad path", { status: 400 });
   let f = Bun.file(join(DIST, p));
-  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); f = Bun.file(join(DIST, "index.html")); }
+  let status = 200;
+  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); if (!["/", "/be", "/check", "/how", "/record"].includes(p.replace(/\/+$/, "") || "/")) status = 404; f = Bun.file(join(DIST, "index.html")); }
   const type = MIME[extname(f.name || "")] || "application/octet-stream";
   const cache = (p.startsWith("/assets/") ? "public, max-age=31536000, immutable" : p.startsWith("/media/") ? "public, max-age=86400" : "no-cache");
   // Range support for video
@@ -95,7 +96,7 @@ async function serveStatic(req: Request, path: string) {
     const start = m && m[1] ? Number(m[1]) : 0; const end = m && m[2] ? Number(m[2]) : size - 1;
     return new Response(f.slice(start, end + 1), { status: 206, headers: { "content-type": type, "content-range": `bytes ${start}-${end}/${size}`, "accept-ranges": "bytes", "content-length": String(end - start + 1), "cache-control": cache } });
   }
-  return new Response(f, { headers: { "content-type": type, "cache-control": cache, "accept-ranges": "bytes" } });
+  return new Response(f, { status, headers: { "content-type": type, "cache-control": cache, "accept-ranges": "bytes" } });
 }
 
 Bun.serve({

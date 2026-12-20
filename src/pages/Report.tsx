@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Tick } from "../lib/meter";
+import { AslReport } from "./AslReport";
 
 const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const lastSentence = (s: string) => { const p = s.split(/(?<=[.!?])\s+/).filter(Boolean); return p.slice(-2).join(" "); };
@@ -27,6 +28,7 @@ export function Report({ tick, where }: { tick: Tick; where: string }) {
       </dl>
       {tick.reason && <p className="mt-2 text-base"><span className="font-semibold">Why: </span>{tick.reason}</p>}
       <p className="mt-3 text-[15px] text-[#555]">For the broadcast desk. The times say where to look, so a fluent signer can check it before anyone acts.</p>
+      <AslReport evidence={text} />
     </div>
   );
 }

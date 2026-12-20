@@ -74,7 +74,7 @@ export default function Be() {
           <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6" style={{ boxShadow: "inset 4px 0 0 " + BORDER[live.state] }}>
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-mute">
               <span>Your signing, read by IRIS 5</span>
-              {live.ticks.filter((k) => k.score !== null).slice(-1).map((k) => <span key={k.a} className="font-mono text-sm normal-case tracking-normal text-ink">meaning match {Math.round(k.score!)}/100</span>)}
+              
             </div>
             <p className="mt-2 text-xl leading-snug sm:text-2xl">{live.signedNow || "…"}</p>
           </div>

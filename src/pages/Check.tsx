@@ -56,7 +56,7 @@ export default function Check() {
         <p className="mt-3 max-w-2xl text-lg text-mute">Share the browser tab where a briefing is playing, or open a video file. Draw a box around the interpreter. Conveyed hears the speaker and reads the signing, both with Sign-Speak.</p>
       </section>
       <div className="mb-3 flex flex-wrap gap-3">
-        <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>
+        {typeof navigator !== "undefined" && !!(navigator.mediaDevices as any)?.getDisplayMedia && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}
         <label className={"rounded-full bg-white px-5 py-2.5 font-semibold shadow-sm " + (running ? "opacity-40" : "cursor-pointer")}>
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
@@ -67,9 +67,9 @@ export default function Check() {
         onPointerUp={() => (drag.current = null)}>
         <video ref={v} playsInline className="block aspect-video w-full bg-[#1d2733] object-contain" />
         {src === "none" && (
-          <ol className="absolute inset-0 grid content-center gap-3 p-6 text-white sm:grid-cols-3 sm:gap-6 sm:p-10">
+          <ol className="absolute inset-0 grid content-center gap-2 overflow-y-auto p-3 text-white sm:grid-cols-3 sm:gap-6 sm:p-10">
             {[["1", "Share the tab", "where a briefing with an interpreter is playing, with its sound. Or open a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the meter", "Green while the signing carries the message. Red when it stops."]].map(([n, h, d]) => (
-              <li key={n} className="rounded-2xl bg-white/10 p-4"><div className="text-3xl font-bold">{n}</div><div className="mt-1 text-lg font-semibold">{h}</div><div className="mt-1 text-[15px] text-white/75">{d}</div></li>
+              <li key={n} className="rounded-2xl bg-white/10 p-2 sm:p-4"><div className="text-lg font-bold sm:text-3xl">{n} <span className="sm:hidden">{h}</span></div><div className="mt-1 hidden text-lg font-semibold sm:block">{h}</div><div className="mt-1 hidden text-[15px] text-white/75 sm:block">{d}</div></li>
             ))}
           </ol>)}
         {src !== "none" && <div className="pointer-events-none absolute rounded-lg border-[3px]" style={{ left: box.x * 100 + "%", top: box.y * 100 + "%", width: box.w * 100 + "%", height: box.h * 100 + "%", borderColor: isRed(live.state) ? "#C8102E" : live.state === "ok" ? "#0F7B45" : "#FFD34D" }} />}

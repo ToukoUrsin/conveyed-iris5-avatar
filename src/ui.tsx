@@ -88,13 +88,13 @@ export function lastSigned(s: (Signed & { seen?: number })[], t: number, n = 2) 
   return s.filter((x) => (x.seen ?? x.end) <= t).slice(-n).map((x) => x.text).join(" ");
 }
 
-export function InsetView({ src, poster, inset, vref, border, children }: { src: string; poster?: string; inset: { x: number; y: number; w: number; h: number }; vref: React.RefObject<HTMLVideoElement | null>; border: string; children?: ReactNode }) {
+export function InsetView({ src, poster, inset, vref, border, children, onEnded }: { src: string; poster?: string; inset: { x: number; y: number; w: number; h: number }; vref: React.RefObject<HTMLVideoElement | null>; border: string; children?: ReactNode; onEnded?: () => void }) {
   const aspect = (inset.w * 16) / (inset.h * 9);
   const vw = 100 / inset.w;
   const top = -((inset.y * 9) / 16) / (inset.w / aspect) * 100;
   return (
     <div className="relative w-full overflow-hidden rounded-3xl bg-[#2b3a4a] shadow-lg" style={{ aspectRatio: String(aspect), outline: "4px solid " + border, outlineOffset: "-4px" }}>
-      <video ref={vref} src={src} poster={poster} autoPlay muted playsInline loop className="absolute max-w-none" style={{ width: vw + "%", left: -(inset.x / inset.w) * 100 + "%", top: top + "%" }} />
+      <video ref={vref} src={src} poster={poster} autoPlay muted playsInline onEnded={onEnded} className="absolute max-w-none" style={{ width: vw + "%", left: -(inset.x / inset.w) * 100 + "%", top: top + "%" }} />
       {children}
     </div>
   );
