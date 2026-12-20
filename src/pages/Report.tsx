@@ -8,7 +8,7 @@ export function reportText(tick: Tick, where: string) {
   return `Interpreter not conveying the message: ${where}, ${mmss(tick.a)}-${mmss(tick.b)} into the briefing.
 Speaker said: ${lastSentence(tick.said)}
 Signing read by Sign-Speak IRIS 5: ${tick.signed || "(nothing signed)"}
-Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100 for this window; the last 30 seconds are below the alarm line.
+Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100 for the last 30 seconds; the check before it was below the alarm line too.
 Automatic sign reading makes mistakes. Please have a fluent signer review the broadcast at this time.`;
 }
 

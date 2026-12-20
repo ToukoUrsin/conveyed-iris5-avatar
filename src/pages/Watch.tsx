@@ -26,7 +26,7 @@ export default function Watch() {
     <Shell active="/">
       <section className="pt-2 pb-6 sm:pt-6">
         <h1 className="max-w-4xl text-4xl font-bold leading-[1.0] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
-        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, within about half a minute, when the signing stops carrying the speaker's message.</p>
+        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, in under a minute, when the signing stops carrying the speaker's message.</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>

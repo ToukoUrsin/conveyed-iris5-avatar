@@ -31,14 +31,14 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
       {ticks.map((k, i) => {
         const st = stateOf(ticks.slice(0, i + 1));
         const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" ? "bg-bad" : "bg-mute/30";
-        return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: (k.a / span) * 100 + "%", width: ((k.b - k.a) / span) * 100 - 0.4 + "%" }} />;
+        return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: ((k.b - 10) / span) * 100 + "%", width: (10 / span) * 100 - 0.4 + "%" }} />;
       })}
     </div>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ Conveying</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying</span>
-      <span>each block = 10 seconds</span>
+      <span>each mark = 10 s; each check reads the last 30 s</span>
     </div>
     </div>
   );

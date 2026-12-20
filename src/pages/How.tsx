@@ -12,8 +12,8 @@ export default function How() {
           <ol className="space-y-5 text-lg leading-relaxed">
             <li><b>1. Read the signing.</b> The interpreter's part of the picture streams to Sign-Speak IRIS 5 over a live WebRTC call. Every 10 seconds is one stretch of signing, and IRIS 5 returns its English reading about 1.5 seconds after each stretch ends.</li>
             <li><b>2. Hear the speaker.</b> The briefing's sound goes to Sign-Speak speech recognition in the same call.</li>
-            <li><b>3. Compare meaning, not words.</b> For each stretch, what was said (from 6 seconds before, because interpreters lag) and what IRIS 5 read are compared for meaning. Interpreters restructure English and that is fine. Signing about something else, nonsense or no signing is not.</li>
-            <li><b>4. Show it.</b> Green while the signing carries the message. Red, with a short report a hearing official can read, when the last 30 seconds fall below the alarm line, or when there is speech and no signing for 20 seconds. A fluent signer reviews every report.</li>
+            <li><b>3. Compare meaning, not words.</b> Every 10 seconds, the last 30 seconds of what IRIS 5 read are compared with what was said (from 6 seconds before, because interpreters lag) for subject and message. Interpreters restructure English and that is fine. Signing about something else, nonsense or no signing is not.</li>
+            <li><b>4. Show it.</b> Green while the signing carries the message. Red, with a short report a hearing official can read, when two checks in a row (each reading the last 30 seconds) find a different subject or nonsense, or when there is speech and no signing for 20 seconds. A fluent signer reviews every report.</li>
           </ol>
           <h2 className="mt-10 text-2xl font-semibold">What it does not do</h2>
           <p className="mt-2 text-lg leading-relaxed">It does not grade a qualified interpreter's word choices and it does not replace interpreters. It catches signing that does not carry the message. Automatic sign reading makes mistakes, so one bad stretch never raises the alarm on its own.</p>

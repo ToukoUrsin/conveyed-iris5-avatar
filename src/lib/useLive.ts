@@ -56,11 +56,18 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
           const w = pending.current.shift();
           setSignedNow(e.text || "");
           if (w) {
-            const said = saidIn(saidLines(), w.a, w.b);
-            const signed = (e.text || "").trim();
+            const signedW = (e.text || "").trim();
             const seenAt = clockRef.current();
-            log.current.segs.set(String(w.a), { start: w.a, end: w.b, text: signed, final: true, seen: seenAt });
-            scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: w.b, at: clockRef.current(), a: w.a, b: w.b, score: r.score, reason: r.reason, said, signed }].sort((x, y) => x.a - y.a)));
+            log.current.segs.set(String(w.a), { start: w.a, end: w.b, text: signedW, final: true, seen: seenAt });
+            const wins = log.current.list().filter((s) => s.end <= w.b + 0.01);
+            if (wins.length >= RULE.block) {
+              const blk = wins.slice(-RULE.block);
+              const a = blk[0].start, b = w.b;
+              const said = saidIn(saidLines(), a, b);
+              const signed = blk.map((s) => s.text).join(" ").trim();
+              const winSigned = blk.map((s) => s.text);
+              scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, said, signed, winSigned }].sort((x, y) => x.b - y.b)));
+            }
           }
         }
         if (e.type === "asr.transcript.delta") {

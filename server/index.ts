@@ -26,17 +26,17 @@ function clientIp(req: Request) {
   return (req.headers.get("fly-client-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
 }
 
-// The scoring prompt is word for word the one calibrated in the stage-3 test (spikes/baseline-test/llm.py).
+// The scoring prompt is word for word the one pre-registered in eval/PREREG2.md (eval/offline_blocks.py).
 const PROMPT_SYSTEM = "You compare what a speaker said with what a sign language interpreter signed, to check whether the interpreter is conveying the speaker's message.";
-const PROMPT_USER = (speaker: string, iris: string) => `During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over one 10-second stretch. The speaker text below covers what the speaker said from 6 seconds before that stretch until 1 second after it (interpreters lag the speaker, so the speaker text usually covers more than the signing does).
+const PROMPT_USER = (s: string, i: string) => `During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before (interpreters lag).
 
 Speaker text:
-"""${speaker}"""
+"""${s}"""
 
 Reading of the interpreter's signing:
-"""${iris}"""
+"""${i}"""
 
-Rate from 0 to 100 how well the interpreter's signing conveys content from the speaker text: 100 = clearly the same message (paraphrase, summary or partial coverage of the speaker text is fine), 50 = partly related or too short to tell, 0 = unrelated to what the speaker said, or no meaningful signing. The automatic reader makes mistakes, so judge meaning and topic, not exact words. Reply with only the number.`;
+The automatic reader makes many mistakes: words, numbers and details are often wrong even when the interpreter is doing a good job. Judge only whether the signing is about the same subject and message as the speech. Rate 0 to 100: 100 = clearly the same message; 60 = the same subject, with some of the same points; 30 = a related subject; 0 = a different subject, nonsense, or nothing signed. Reply with only the number.`;
 
 async function score(said: string, signed: string) {
   const key = createHash("sha256").update(said + "\u0000" + signed).digest("hex");

@@ -1,21 +1,20 @@
-// The meter: compares what was said with what the signing conveys, window by window.
-// The rule below is the one calibrated in the stage-3 test (spikes/baseline-test.md):
-// 10 s windows; speech for a window = lines overlapping [start - 6 s, end + 1 s];
-// alarm when the mean of the last 3 window scores is below ALARM_BELOW.
+// The meter: compares what was said with what the signing conveys.
+// Rule pre-registered in eval/PREREG2.md: every 10 s, score the last 30 s block (3 windows of signing read by IRIS 5)
+// against the speech from 6 s before the block to 1 s after it. Red when two blocks in a row score below 15,
+// or when the last two windows have no signing while there is speech.
 export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
-export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string };
+export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[] };
 export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign";
 
 export const RULE = {
-  window: 10,           // seconds per window
-  saidBefore: 6,        // speech window starts this much earlier (interpreters lag)
+  window: 10,           // seconds per window (one utterance for IRIS 5)
+  block: 3,             // windows per scored block
+  saidBefore: 6,        // speech starts this much earlier (interpreters lag)
   saidAfter: 1,
-  settle: 5,            // wait this long after a window ends before scoring it (late locks)
-  rolling: 3,
-  alarmBelow: 8.34,     // calibrated: mean of 3 windows below this = not conveying
-  okAt: 25,             // mean of 3 windows at or above this = conveying
-  warnBelow: 15,        // one window below this = amber "check"
+  settle: 5,
+  alarmBelow: 15,       // two blocks in a row below this = not conveying
+  okAt: 45,             // last block at or above this = conveying
 };
 
 export function saidIn(lines: Line[], a: number, b: number) {
@@ -28,17 +27,13 @@ export function signedIn(segs: Signed[], a: number, b: number) {
 export function stateOf(ticks: Tick[]): State {
   if (!ticks.length) return "idle";
   const spoken = ticks.filter((k) => k.said.trim());
-  if (spoken.length < RULE.rolling) return spoken.length ? "listening" : "idle";
-  const last = spoken.slice(-2);
-  if (last.every((k) => !k.signed.trim())) return "nosign";
-  const s = spoken.slice(-RULE.rolling).map((k) => (k.score ?? 0));
-  const mean = s.reduce((x, y) => x + y, 0) / s.length;
-  if (mean < RULE.alarmBelow) return "alarm";
-  return mean >= RULE.okAt ? "ok" : "unclear";
-}
-export function rollingMean(ticks: Tick[]) {
-  const s = ticks.filter((k) => k.said.trim()).slice(-RULE.rolling).map((k) => k.score ?? 0);
-  return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null;
+  if (!spoken.length) return "listening";
+  const last = spoken[spoken.length - 1];
+  const w = last.winSigned || [];
+  if (w.length >= 2 && w.slice(-2).every((s) => !s.trim())) return "nosign";
+  const two = spoken.slice(-2).map((k) => k.score ?? 100);
+  if (two.length === 2 && two.every((s) => s < RULE.alarmBelow)) return "alarm";
+  return (last.score ?? 0) >= RULE.okAt ? "ok" : "unclear";
 }
 
 // Collects IRIS realtime events (continuous mode) as timed segments on the briefing's clock.
