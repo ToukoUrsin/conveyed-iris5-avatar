@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@font-face { font-family: "Inter Tight"; src: url("/fonts/InterTight-var.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("/fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-display: swap; }
+@theme {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plex Mono", ui-monospace, monospace;
+  --color-paper: #F6F4EF;
+  --color-ink: #15171A;
+  --color-mute: #6B6F76;
+  --color-line: #E2DED5;
+  --color-ok: #0F7B45;
+  --color-warn: #B26B00;
+  --color-bad: #C8102E;
+}
+html, body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #1F4FD8; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
