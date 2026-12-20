@@ -13,9 +13,10 @@ export function AslReport({ evidence }: { evidence: string }) {
   const call = useRef<SignSpeakCall | null>(null);
   const timer = useRef<number>(0);
   useEffect(() => () => { stream.current?.getTracks().forEach((t) => t.stop()); call.current?.close(); clearTimeout(timer.current); }, []);
+  useEffect(() => { if (vid.current && stream.current && vid.current.srcObject !== stream.current) vid.current.srcObject = stream.current; }, [phase]);
   async function cam() {
     setErr(""); setOpen(true);
-    try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); stream.current = s; setPhase("camera"); setTimeout(() => { if (vid.current) vid.current.srcObject = s; }, 0); }
+    try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); stream.current = s; setPhase("camera"); }
     catch { setErr("The camera could not be opened. Allow it for this site, or type your report below."); setPhase("error"); }
   }
   async function start() {
