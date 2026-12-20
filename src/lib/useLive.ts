@@ -102,7 +102,8 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   }, [stop]);
 
   useEffect(() => () => { clearInterval(timer.current); call.current?.close(); }, []);
-  return { status, error, ticks, state: stateOf(ticks), signedNow, saidNow, start, stop, segments: () => log.current.list(), events: () => evlog.current };
+  const st0 = stateOf(ticks);
+  return { status, error, ticks, state: st0 === "idle" && (status === "live" || status === "waiting" || status === "connecting") ? "listening" as const : st0, signedNow, saidNow, start, stop, segments: () => log.current.list(), events: () => evlog.current };
 }
 
 // Crops a region of a playing <video> into a 640x480 track for IRIS.
