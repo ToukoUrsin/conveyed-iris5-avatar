@@ -65,15 +65,20 @@ export default function Check() {
         onPointerDown={(e) => { if (src === "none" || running) return; drag.current = pos(e); }}
         onPointerMove={(e) => { if (!drag.current) return; const p = pos(e), a = drag.current; setBox({ x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.max(0.05, Math.abs(p.x - a.x)), h: Math.max(0.05, Math.abs(p.y - a.y)) }); }}
         onPointerUp={() => (drag.current = null)}>
-        <video ref={v} playsInline className="block aspect-video w-full bg-black object-contain" />
-        {src === "none" && <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-white/80">Choose a source above.</div>}
+        <video ref={v} playsInline className="block aspect-video w-full bg-[#1d2733] object-contain" />
+        {src === "none" && (
+          <ol className="absolute inset-0 grid content-center gap-3 p-6 text-white sm:grid-cols-3 sm:gap-6 sm:p-10">
+            {[["1", "Share the tab", "where a briefing with an interpreter is playing, with its sound. Or open a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the meter", "Green while the signing carries the message. Red when it stops."]].map(([n, h, d]) => (
+              <li key={n} className="rounded-2xl bg-white/10 p-4"><div className="text-3xl font-bold">{n}</div><div className="mt-1 text-lg font-semibold">{h}</div><div className="mt-1 text-[15px] text-white/75">{d}</div></li>
+            ))}
+          </ol>)}
         {src !== "none" && <div className="pointer-events-none absolute rounded-lg border-[3px]" style={{ left: box.x * 100 + "%", top: box.y * 100 + "%", width: box.w * 100 + "%", height: box.h * 100 + "%", borderColor: live.state === "alarm" || live.state === "nosign" ? "#C8102E" : live.state === "ok" ? "#0F7B45" : "#FFD34D" }} />}
-        {src !== "none" && <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={live.state} big /></div>}
+        {src !== "none" && <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={live.state} idleLabel="Box the interpreter, then Start" /></div>}
       </div>
       {src !== "none" && !running && live.status !== "ended" && <p className="mt-2 text-sm text-mute">Drag on the picture to draw the box around the interpreter.</p>}
       <div className="mt-3"><Strip ticks={live.ticks} length={Math.max(60, (live.ticks.slice(-1)[0]?.t || 0) + 10)} /></div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        {!running ? <button disabled={src === "none"} onClick={start} className="rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:opacity-40">Start checking</button>
+        {!running ? <button disabled={src === "none"} onClick={start} className="rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:bg-[#6B6B6B]">Start checking</button>
           : <button onClick={stop} className="rounded-full bg-white px-6 py-3 font-semibold shadow-sm">Stop</button>}
         <span className="text-sm text-mute">{live.status === "connecting" ? "Connecting to Sign-Speak…" : live.status === "waiting" ? "Waiting for a live slot…" : live.status === "live" ? "Live · up to 3 minutes per check" : ""}</span>
       </div>

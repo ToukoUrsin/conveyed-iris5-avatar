@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadRuns, Run } from "../runs";
 import { stateOf, Tick } from "../lib/meter";
-import { Columns, Shell, StatePill, Strip, lastLines, lastSigned } from "../ui";
+import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned } from "../ui";
 import { Report } from "./Report";
 
 export default function Watch() {
@@ -14,23 +14,23 @@ export default function Watch() {
   useEffect(() => { loadRuns().then(setRuns); }, []);
   const run = runs[i];
   useEffect(() => {
-    const el = v.current; if (!el) return;
-    let raf = 0; const loop = () => { setT(el.currentTime); raf = requestAnimationFrame(loop); };
+    let raf = 0; const loop = () => { setT(v.current?.currentTime || 0); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [run]);
   const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
   const state = stateOf(ticks);
   const flagged = [...ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
+  const lastScore = ticks.filter((k) => k.score !== null).slice(-1)[0];
 
   return (
     <Shell active="/">
-      <section className="pt-4 pb-6 sm:pt-8">
-        <h1 className="max-w-3xl text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
+      <section className="pt-2 pb-6 sm:pt-6">
+        <h1 className="max-w-4xl text-4xl font-bold leading-[1.0] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
         <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, within about half a minute, when the signing stops carrying the speaker's message.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
-          <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-4 py-3 text-base font-semibold text-ink underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
+          <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-3 py-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
         </div>
         {asl && (
           <figure className="mt-4 max-w-sm overflow-hidden rounded-2xl bg-white shadow-sm">
@@ -42,29 +42,36 @@ export default function Watch() {
 
       {!run && <div className="aspect-video w-full animate-pulse rounded-3xl bg-white" />}
       {run && (
-        <section>
-          <div className="relative overflow-hidden rounded-3xl bg-black shadow-lg">
-            <video ref={v} src={run.video} poster={run.poster} className="block aspect-video w-full object-cover" autoPlay muted playsInline loop controls={false} />
-            <div className={"pointer-events-none absolute rounded-lg border-[3px] transition-colors " + (state === "alarm" || state === "nosign" ? "border-bad" : state === "ok" ? "border-ok" : "border-white/70")}
-              style={{ left: run.inset.x * 100 + "%", top: run.inset.y * 100 + "%", width: run.inset.w * 100 + "%", height: run.inset.h * 100 + "%" }} />
-            <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={state} big /></div>
-            <div className="absolute left-3 top-[22%] hidden max-w-[56%] sm:left-6 sm:block">
-              <div className="mb-2 inline-block rounded bg-white/15 px-2 py-0.5 text-xs font-semibold tracking-widest text-white/80">SPEAKER</div>
-              <p className="text-2xl font-semibold leading-snug text-white lg:text-3xl">{lastLines(run.said, t, 1)}</p>
+        <section className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div>
+            <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Recorded briefings">
+              {runs.map((r, k) => <button key={r.id} role="tab" aria-selected={k === i} onClick={() => setI(k)} className={"rounded-full px-4 py-2 text-sm font-semibold " + (k === i ? "bg-ink text-white" : "bg-white shadow-sm")}>{r.title}</button>)}
             </div>
-            <div className="absolute bottom-3 left-3 rounded-md bg-black/55 px-2 py-1 font-mono text-[11px] text-white/90 sm:bottom-4 sm:left-5">Recorded run · {run.recorded}</div>
-            <button onClick={() => { const el = v.current; if (el) { el.muted = !el.muted; setMuted(el.muted); } }} className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white sm:bottom-4 sm:right-5">{muted ? "Sound on" : "Sound off"}</button>
-          </div>
-          <div className="mt-3"><Strip ticks={ticks} length={run.length} /></div>
-          <div className="mt-4"><Columns said={lastLines(run.said, t)} signed={lastSigned(run.signed, t)} last={ticks.filter(k=>k.score!==null).slice(-1)[0]} /></div>
-          {flagged && (state === "alarm" || state === "nosign") && <div className="mt-4"><Report tick={flagged} where={run.where} /></div>}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-mute">
-            <span>{run.title} · {run.where}</span>
-            <div className="flex gap-2">
-              {runs.map((r, k) => <button key={r.id} onClick={() => { setI(k); }} className={"rounded-full px-3 py-1 " + (k === i ? "bg-ink text-white" : "bg-white")}>{r.title}</button>)}
+            <InsetView src={run.video} poster={run.poster} inset={run.inset} vref={v} border={BORDER[state]}>
+              <div className="absolute left-3 top-3"><StatePill state={state} /></div>
+            </InsetView>
+            <div className="mt-2 flex items-center justify-between text-sm text-mute">
+              <span>Interpreter, as cropped from the broadcast</span>
+              <button onClick={() => { const el = v.current; if (el) { el.muted = !el.muted; setMuted(el.muted); } }} className="rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button>
             </div>
+            <div className="mt-4"><Strip ticks={ticks} length={run.length} /></div>
           </div>
-          <ul className="mt-3 space-y-1 text-sm text-mute">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Speaker said</div>
+              <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastLines(run.said, t, 1) || "…"}</p>
+            </div>
+            <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6" style={{ boxShadow: "inset 4px 0 0 " + BORDER[state] }}>
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-mute">
+                <span>Interpreter signed, read by IRIS 5</span>
+                {lastScore && lastScore.score !== null && <span className="font-mono text-sm normal-case tracking-normal text-ink">meaning match {Math.round(lastScore.score)}/100</span>}
+              </div>
+              <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastSigned(run.signed, t, 1) || "…"}</p>
+            </div>
+            {flagged && (state === "alarm" || state === "nosign") && <Report tick={flagged} where={run.where} />}
+            <ul className="space-y-1.5 text-[15px] text-[#555]">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+            <p className="font-mono text-xs text-mute">Recorded run · {run.recorded}</p>
+          </div>
         </section>
       )}
     </Shell>

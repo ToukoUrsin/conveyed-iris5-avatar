@@ -1,13 +1,15 @@
 import { useState } from "react";
 import type { Tick } from "../lib/meter";
 
+const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const lastSentence = (s: string) => { const p = s.split(/(?<=[.!?])\s+/).filter(Boolean); return p.slice(-2).join(" "); };
+
 export function reportText(tick: Tick, where: string) {
-  const mm = Math.floor(tick.t / 60), ss = Math.floor(tick.t % 60).toString().padStart(2, "0");
-  return `Interpreter not conveying the message — ${where}, at ${mm}:${ss} into the briefing.
-SAID: ${tick.said}
-SIGNED (read by Sign-Speak IRIS 5): ${tick.signed || "(nothing signed)"}
-Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100. ${tick.reason}
-Automatic reading is imperfect; please have a fluent signer review the clip at this time.`;
+  return `Interpreter not conveying the message: ${where}, ${mmss(tick.a)}-${mmss(tick.b)} into the briefing.
+Speaker said: ${lastSentence(tick.said)}
+Signing read by Sign-Speak IRIS 5: ${tick.signed || "(nothing signed)"}
+Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100 for this window; the last 30 seconds are below the alarm line.
+Automatic sign reading makes mistakes. Please have a fluent signer review the broadcast at this time.`;
 }
 
 export function Report({ tick, where }: { tick: Tick; where: string }) {
@@ -16,14 +18,14 @@ export function Report({ tick, where }: { tick: Tick; where: string }) {
   return (
     <div className="rounded-2xl border-2 border-bad bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-base font-semibold text-bad">Report for the broadcast desk</div>
+        <div className="text-xl font-bold text-bad">Report · {mmss(tick.a)}-{mmss(tick.b)}</div>
         <button onClick={() => { navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-full bg-bad px-4 py-2 text-sm font-semibold text-white">{copied ? "Copied" : "Copy report"}</button>
       </div>
-      <dl className="mt-3 grid gap-3 text-base sm:grid-cols-2">
-        <div><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Said</dt><dd>{tick.said}</dd></div>
-        <div><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-mute">Signed</dt><dd>{tick.signed || "(nothing signed)"}</dd></div>
+      <dl className="mt-3 space-y-2 text-base">
+        <div><dt className="inline font-semibold">Said: </dt><dd className="inline">{lastSentence(tick.said)}</dd></div>
+        <div><dt className="inline font-semibold">Signed: </dt><dd className="inline">{tick.signed || "(nothing signed)"}</dd></div>
       </dl>
-      <p className="mt-3 text-sm text-mute">A person reviews every report. Conveyed points at the moment; a fluent signer decides.</p>
+      <p className="mt-3 text-[15px] text-[#555]">For the broadcast desk. A fluent signer reviews every report before anyone acts on it.</p>
     </div>
   );
 }

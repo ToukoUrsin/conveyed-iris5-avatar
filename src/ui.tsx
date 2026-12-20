@@ -2,35 +2,44 @@ import { ReactNode } from "react";
 import type { State, Tick, Line, Signed } from "./lib/meter";
 import { stateOf } from "./lib/meter";
 
-export const STATE_TEXT: Record<State, { label: string; sub: string; tone: string }> = {
-  idle: { label: "Ready", sub: "Start the briefing", tone: "bg-white text-ink" },
-  listening: { label: "Reading", sub: "The first 30 seconds set the baseline", tone: "bg-white text-ink" },
-  ok: { label: "Conveying", sub: "The signing carries what is being said", tone: "bg-ok text-white" },
-  unclear: { label: "Checking", sub: "The signing matches the speech only in part", tone: "bg-warn text-white" },
-  alarm: { label: "Not conveying", sub: "The signing is not carrying the message", tone: "bg-bad text-white" },
-  nosign: { label: "No signing", sub: "Speech is going on, nothing is signed", tone: "bg-bad text-white" },
+export const STATE_TEXT: Record<State, { label: string; icon: string; tone: string }> = {
+  idle: { label: "Not started", icon: "○", tone: "bg-white text-ink" },
+  listening: { label: "Reading the first 30 s", icon: "…", tone: "bg-white text-ink" },
+  ok: { label: "Conveying", icon: "✓", tone: "bg-ok text-white" },
+  unclear: { label: "Checking", icon: "!", tone: "bg-warn text-white" },
+  alarm: { label: "Not conveying", icon: "✕", tone: "bg-bad text-white" },
+  nosign: { label: "No signing", icon: "✕", tone: "bg-bad text-white" },
 };
 
-export function StatePill({ state, big = false }: { state: State; big?: boolean }) {
+export function StatePill({ state, big = false, idleLabel }: { state: State; big?: boolean; idleLabel?: string }) {
   const s = STATE_TEXT[state];
   return (
-    <div role="status" aria-live="polite" className={"inline-flex items-center gap-3 rounded-full shadow-sm " + s.tone + (big ? " px-6 py-3" : " px-4 py-2")}>
-      <span className={"rounded-full " + (state === "ok" || state === "alarm" || state === "nosign" || state === "unclear" ? "bg-white/90" : "bg-ink") + (big ? " h-3 w-3" : " h-2.5 w-2.5")} />
-      <span className={(big ? "text-2xl" : "text-base") + " font-semibold tracking-tight"}>{s.label}</span>
+    <div role="status" aria-live="polite" className={"inline-flex items-center gap-2 rounded-full font-semibold shadow-sm " + s.tone + (big ? " px-4 py-2 text-lg" : " px-3 py-1.5 text-sm")}>
+      <span aria-hidden className="font-mono">{s.icon}</span>
+      <span>{state === "idle" && idleLabel ? idleLabel : s.label}</span>
     </div>
   );
 }
+export const BORDER: Record<State, string> = { idle: "#D9D4C9", listening: "#D9D4C9", ok: "#0F7B45", unclear: "#B26B00", alarm: "#C8102E", nosign: "#C8102E" };
 
 export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
   const span = Math.max(length, 1);
   // each window is coloured by the meter's state once that window was scored (rolling rule), not by its single score
   return (
+    <div>
     <div className="relative h-3 w-full overflow-hidden rounded-full bg-line" aria-hidden>
       {ticks.map((k, i) => {
         const st = stateOf(ticks.slice(0, i + 1));
         const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" ? "bg-bad" : "bg-mute/30";
         return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: (k.a / span) * 100 + "%", width: ((k.b - k.a) / span) * 100 - 0.4 + "%" }} />;
       })}
+    </div>
+    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ Conveying</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying</span>
+      <span>each block = 10 seconds</span>
+    </div>
     </div>
   );
 }
@@ -54,14 +63,14 @@ export function Columns({ said, signed, last }: { said: string; signed: string; 
 }
 
 export function Shell({ children, active }: { children: ReactNode; active?: string }) {
-  const nav = [["/", "Watch"], ["/be", "Be the interpreter"], ["/check", "Check a broadcast"], ["/how", "How it works"]];
+  const nav = [["/", "Watch", "Watch"], ["/be", "Be the interpreter", "Try"], ["/check", "Check a broadcast", "Check"], ["/how", "How it works", "How"]];
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 py-4">
         <a href="/" className="text-xl font-bold tracking-tight">Conveyed<span className="text-bad">.</span></a>
         <nav className="flex flex-wrap gap-1 text-sm">
-          {nav.map(([h, l]) => (
-            <a key={h} href={h} className={"rounded-full px-3 py-1.5 " + (active === h ? "bg-ink text-white" : "text-ink hover:bg-white")}>{l}</a>
+          {nav.map(([h, l, s]) => (
+            <a key={h} href={h} className={"rounded-full px-3 py-1.5 " + (active === h ? "bg-ink text-white" : "text-ink hover:bg-white")}><span className="hidden sm:inline">{l}</span><span className="sm:hidden">{s}</span></a>
           ))}
         </nav>
       </header>
@@ -75,4 +84,16 @@ export function lastLines(lines: Line[], t: number, n = 2) {
 }
 export function lastSigned(s: (Signed & { seen?: number })[], t: number, n = 2) {
   return s.filter((x) => (x.seen ?? x.end) <= t).slice(-n).map((x) => x.text).join(" ");
+}
+
+export function InsetView({ src, poster, inset, vref, border, children }: { src: string; poster?: string; inset: { x: number; y: number; w: number; h: number }; vref: React.RefObject<HTMLVideoElement | null>; border: string; children?: ReactNode }) {
+  const aspect = (inset.w * 16) / (inset.h * 9);
+  const vw = 100 / inset.w;
+  const top = -((inset.y * 9) / 16) / (inset.w / aspect) * 100;
+  return (
+    <div className="relative w-full overflow-hidden rounded-3xl bg-[#2b3a4a] shadow-lg" style={{ aspectRatio: String(aspect), outline: "4px solid " + border, outlineOffset: "-4px" }}>
+      <video ref={vref} src={src} poster={poster} autoPlay muted playsInline loop className="absolute max-w-none" style={{ width: vw + "%", left: -(inset.x / inset.w) * 100 + "%", top: top + "%" }} />
+      {children}
+    </div>
+  );
 }
