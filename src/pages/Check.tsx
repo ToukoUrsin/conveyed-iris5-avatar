@@ -9,7 +9,7 @@ export default function Check() {
   const v = useRef<HTMLVideoElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<"none" | "tab" | "file">("none");
-  const [box, setBox] = useState<Box>({ x: 0.66, y: 0.45, w: 0.3, h: 0.5 });
+  const [box, setBox] = useState<Box>({ x: 0.645, y: 0.22, w: 0.325, h: 0.68 });
   const boxRef = useRef(box); boxRef.current = box;
   const [err, setErr] = useState("");
   const t0 = useRef(0);
@@ -36,7 +36,7 @@ export default function Check() {
     else { const cs = (el as any).captureStream?.() as MediaStream | undefined; audio = cs?.getAudioTracks()[0] || null; }
     if (!audio) { setErr("This browser could not capture the briefing's sound. Use Chrome or Edge."); }
     t0.current = performance.now();
-    await live.start(crop.current!.track, audio, () => { if (src === "file") el.play(); });
+    await live.start(crop.current!.track, audio, () => { if (src === "file") { el.currentTime = 0; el.play(); el.onended = () => setTimeout(() => stop(), 12000); } });
   }
   function stop() { live.stop(); crop.current?.stop(); v.current?.pause(); }
   useEffect(() => () => { crop.current?.stop(); stream.current?.getTracks().forEach((x) => x.stop()); }, []);
@@ -44,6 +44,8 @@ export default function Check() {
   // drag to draw the interpreter box
   const drag = useRef<{ x: number; y: number } | null>(null);
   function pos(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+  (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, said: live.saidNow, signed: live.signedNow };
+  useEffect(() => { if (live.state === "alarm" || live.state === "nosign") navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
   const flagged = [...live.ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
 

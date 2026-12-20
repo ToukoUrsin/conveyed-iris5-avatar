@@ -35,6 +35,7 @@ export default function Be() {
 
   const said = brief ? brief.lines.filter((l) => l.start <= t).slice(-1).map((l) => l.text).join(" ") : "";
   const flagged = [...live.ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
+  useEffect(() => { if (live.state === "alarm" || live.state === "nosign") navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
 
   return (

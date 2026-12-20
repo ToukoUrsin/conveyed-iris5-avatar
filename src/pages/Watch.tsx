@@ -9,6 +9,7 @@ export default function Watch() {
   const [i, setI] = useState(0);
   const [t, setT] = useState(0);
   const [muted, setMuted] = useState(true);
+  const [asl, setAsl] = useState(false);
   const v = useRef<HTMLVideoElement>(null);
   useEffect(() => { loadRuns().then(setRuns); }, []);
   const run = runs[i];
@@ -29,7 +30,14 @@ export default function Watch() {
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
+          <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-4 py-3 text-base font-semibold text-ink underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
         </div>
+        {asl && (
+          <figure className="mt-4 max-w-sm overflow-hidden rounded-2xl bg-white shadow-sm">
+            <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="block w-full" />
+            <figcaption className="px-4 py-2 text-sm text-mute">Signed by the Sign-Speak avatar from the text above.</figcaption>
+          </figure>
+        )}
       </section>
 
       {!run && <div className="aspect-video w-full animate-pulse rounded-3xl bg-white" />}

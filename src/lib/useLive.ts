@@ -63,8 +63,15 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
             scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: w.b, at: clockRef.current(), a: w.a, b: w.b, score: r.score, reason: r.reason, said, signed }].sort((x, y) => x.a - y.a)));
           }
         }
-        if (e.type === "asr.transcript.delta" || e.type === "asr.transcript.done") {
-          for (const s of e.segments || []) asr.current.set(s.id || String(s.start), { start: asrT0.current + s.start, end: asrT0.current + s.end, text: s.text });
+        if (e.type === "asr.transcript.delta") {
+          const segs = e.segments || [];
+          const st = segs.length ? Math.min(...segs.map((s: any) => s.start)) : clockRef.current() - asrT0.current;
+          const en = segs.length ? Math.max(...segs.map((s: any) => s.end)) : clockRef.current() - asrT0.current;
+          asr.current.set("tentative", { start: asrT0.current + st, end: asrT0.current + en, text: e.text || "" });
+        }
+        if (e.type === "asr.transcript.done") {
+          asr.current.delete("tentative");
+          for (const s of e.segments || []) asr.current.set((e.item_id || "") + ":" + (s.id || s.start), { start: asrT0.current + s.start, end: asrT0.current + s.end, text: s.text });
         }
         if (e.type === "error" && e.fatal) { setError(e.message || e.error?.message || "Sign-Speak ended the session"); }
         if (e.type === "session.ended") { setStatus("ended"); clearInterval(timer.current); }
