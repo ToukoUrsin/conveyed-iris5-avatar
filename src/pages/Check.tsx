@@ -45,7 +45,7 @@ export default function Check() {
   const drag = useRef<{ x: number; y: number } | null>(null);
   function pos(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
-  const flagged = [...live.ticks].reverse().find((k) => k.score !== null && k.score < 25);
+  const flagged = [...live.ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
 
   return (
     <Shell active="/check">

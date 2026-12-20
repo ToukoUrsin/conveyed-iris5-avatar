@@ -8,6 +8,7 @@ export default function Watch() {
   const [runs, setRuns] = useState<Run[]>([]);
   const [i, setI] = useState(0);
   const [t, setT] = useState(0);
+  const [muted, setMuted] = useState(true);
   const v = useRef<HTMLVideoElement>(null);
   useEffect(() => { loadRuns().then(setRuns); }, []);
   const run = runs[i];
@@ -16,15 +17,15 @@ export default function Watch() {
     let raf = 0; const loop = () => { setT(el.currentTime); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [run]);
-  const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => k.t <= t) : []), [run, t]);
+  const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
   const state = stateOf(ticks);
-  const flagged = [...ticks].reverse().find((k) => k.score !== null && k.score < 25);
+  const flagged = [...ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
 
   return (
     <Shell active="/">
       <section className="pt-4 pb-6 sm:pt-8">
         <h1 className="max-w-3xl text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
-        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, within seconds, when the signing stops carrying the speaker's message.</p>
+        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, within about half a minute, when the signing stops carrying the speaker's message.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
@@ -39,7 +40,12 @@ export default function Watch() {
             <div className={"pointer-events-none absolute rounded-lg border-[3px] transition-colors " + (state === "alarm" || state === "nosign" ? "border-bad" : state === "ok" ? "border-ok" : "border-white/70")}
               style={{ left: run.inset.x * 100 + "%", top: run.inset.y * 100 + "%", width: run.inset.w * 100 + "%", height: run.inset.h * 100 + "%" }} />
             <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={state} big /></div>
+            <div className="absolute left-3 top-[22%] hidden max-w-[56%] sm:left-6 sm:block">
+              <div className="mb-2 inline-block rounded bg-white/15 px-2 py-0.5 text-xs font-semibold tracking-widest text-white/80">SPEAKER</div>
+              <p className="text-2xl font-semibold leading-snug text-white lg:text-3xl">{lastLines(run.said, t, 1)}</p>
+            </div>
             <div className="absolute bottom-3 left-3 rounded-md bg-black/55 px-2 py-1 font-mono text-[11px] text-white/90 sm:bottom-4 sm:left-5">Recorded run · {run.recorded}</div>
+            <button onClick={() => { const el = v.current; if (el) { el.muted = !el.muted; setMuted(el.muted); } }} className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white sm:bottom-4 sm:right-5">{muted ? "Sound on" : "Sound off"}</button>
           </div>
           <div className="mt-3"><Strip ticks={ticks} length={run.length} /></div>
           <div className="mt-4"><Columns said={lastLines(run.said, t)} signed={lastSigned(run.signed, t)} last={ticks.filter(k=>k.score!==null).slice(-1)[0]} /></div>

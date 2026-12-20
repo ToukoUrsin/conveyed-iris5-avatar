@@ -1,11 +1,12 @@
 import { ReactNode } from "react";
 import type { State, Tick, Line, Signed } from "./lib/meter";
+import { stateOf } from "./lib/meter";
 
 export const STATE_TEXT: Record<State, { label: string; sub: string; tone: string }> = {
   idle: { label: "Ready", sub: "Start the briefing", tone: "bg-white text-ink" },
-  listening: { label: "Listening", sub: "Reading the first sentences", tone: "bg-white text-ink" },
+  listening: { label: "Reading", sub: "The first 30 seconds set the baseline", tone: "bg-white text-ink" },
   ok: { label: "Conveying", sub: "The signing carries what is being said", tone: "bg-ok text-white" },
-  unclear: { label: "Unclear", sub: "Signing only partly matches the speech", tone: "bg-warn text-white" },
+  unclear: { label: "Checking", sub: "The signing matches the speech only in part", tone: "bg-warn text-white" },
   alarm: { label: "Not conveying", sub: "The signing is not carrying the message", tone: "bg-bad text-white" },
   nosign: { label: "No signing", sub: "Speech is going on, nothing is signed", tone: "bg-bad text-white" },
 };
@@ -22,12 +23,13 @@ export function StatePill({ state, big = false }: { state: State; big?: boolean 
 
 export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
   const span = Math.max(length, 1);
+  // each window is coloured by the meter's state once that window was scored (rolling rule), not by its single score
   return (
     <div className="relative h-3 w-full overflow-hidden rounded-full bg-line" aria-hidden>
       {ticks.map((k, i) => {
-        const left = (k.t / span) * 100;
-        const c = k.score === null ? (k.said && !k.signed ? "bg-bad/60" : "bg-mute/30") : k.score >= 50 ? "bg-ok" : k.score >= 25 ? "bg-warn" : "bg-bad";
-        return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: left + "%", width: Math.max(0.8, (3 / span) * 100) + "%" }} />;
+        const st = stateOf(ticks.slice(0, i + 1));
+        const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" ? "bg-bad" : "bg-mute/30";
+        return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: (k.a / span) * 100 + "%", width: ((k.b - k.a) / span) * 100 - 0.4 + "%" }} />;
       })}
     </div>
   );
@@ -71,6 +73,6 @@ export function Shell({ children, active }: { children: ReactNode; active?: stri
 export function lastLines(lines: Line[], t: number, n = 2) {
   return lines.filter((l) => l.start <= t).slice(-n).map((l) => l.text).join(" ");
 }
-export function lastSigned(s: Signed[], t: number, n = 2) {
-  return s.filter((x) => x.t <= t).slice(-n).map((x) => x.text).join(" ");
+export function lastSigned(s: (Signed & { seen?: number })[], t: number, n = 2) {
+  return s.filter((x) => (x.seen ?? x.end) <= t).slice(-n).map((x) => x.text).join(" ");
 }

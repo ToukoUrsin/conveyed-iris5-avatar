@@ -26,29 +26,33 @@ function clientIp(req: Request) {
   return (req.headers.get("fly-client-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
 }
 
-export const SCORE_PROMPT = (said: string, signed: string) =>
-  `An ASL interpreter is interpreting a live spoken briefing. Below is what the speaker said in the last seconds (SAID) and an automatic English reading of the interpreter's signing over the same seconds (SIGNED). Automatic sign reading is imperfect: wording, grammar and details often differ even when the interpreter is doing a good job, and interpreters lag a few seconds behind. Judge only whether the signing is conveying the same message (topic, main point, instructions) as the speech, not the wording.
-Reply with JSON only: {"score": 0-100, "reason": "max 12 words"}. 100 = clearly the same message. 60 = same topic and mostly the same point. 30 = loosely related. 0 = unrelated, nonsense or nothing signed.
+// The scoring prompt is word for word the one calibrated in the stage-3 test (spikes/baseline-test/llm.py).
+const PROMPT_SYSTEM = "You compare what a speaker said with what a sign language interpreter signed, to check whether the interpreter is conveying the speaker's message.";
+const PROMPT_USER = (speaker: string, iris: string) => `During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over one 10-second stretch. The speaker text below covers what the speaker said from 6 seconds before that stretch until 1 second after it (interpreters lag the speaker, so the speaker text usually covers more than the signing does).
 
-SAID: ${said}
-SIGNED: ${signed}`;
+Speaker text:
+"""${speaker}"""
+
+Reading of the interpreter's signing:
+"""${iris}"""
+
+Rate from 0 to 100 how well the interpreter's signing conveys content from the speaker text: 100 = clearly the same message (paraphrase, summary or partial coverage of the speaker text is fine), 50 = partly related or too short to tell, 0 = unrelated to what the speaker said, or no meaningful signing. The automatic reader makes mistakes, so judge meaning and topic, not exact words. Reply with only the number.`;
 
 async function score(said: string, signed: string) {
   const key = createHash("sha256").update(said + "\u0000" + signed).digest("hex");
   if (scoreCache.has(key)) return { ...scoreCache.get(key), cached: true };
-  if (!signed.trim()) return { score: 0, reason: "nothing signed", empty: true };
   if (!said.trim()) return { score: null, reason: "nothing said yet" };
+  const iris = signed.trim() || "(empty: the reader returned no text)";
   const r = await fetch(LLM_BASE + "/chat/completions", {
     method: "POST",
     headers: { authorization: "Bearer " + LLM_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ model: LLM_MODEL, temperature: 0, max_tokens: 80, messages: [{ role: "user", content: SCORE_PROMPT(said.slice(0, 2000), signed.slice(0, 2000)) }] }),
+    body: JSON.stringify({ model: LLM_MODEL, temperature: 0, messages: [{ role: "system", content: PROMPT_SYSTEM }, { role: "user", content: PROMPT_USER(said.slice(0, 3000), iris.slice(0, 3000)) }] }),
   });
   if (!r.ok) return { score: null, reason: "scorer unavailable", status: r.status };
   const j: any = await r.json();
   const text = j.choices?.[0]?.message?.content || "";
-  const m = text.match(/\{[\s\S]*\}/);
-  let out: any = { score: null, reason: "unreadable score" };
-  try { const p = JSON.parse(m ? m[0] : text); out = { score: Math.max(0, Math.min(100, Number(p.score))), reason: String(p.reason || "").slice(0, 120) }; } catch {}
+  const m = text.match(/\d+/);
+  const out = m ? { score: Math.max(0, Math.min(100, Number(m[0]))), reason: "" } : { score: null, reason: "unreadable score" };
   if (out.score !== null) scoreCache.set(key, out);
   if (scoreCache.size > 5000) scoreCache.clear();
   return out;
@@ -68,12 +72,12 @@ async function mintSecret(req: Request) {
   const withAudio = !!body.audio;
   const session: any = {
     modalities: withAudio ? ["slr", "asr"] : ["slr"],
-    slr: { model: "iris.5.glance", interim: { model: "iris.5.glimpse", rate_hz: 3 }, continuous: true, eagerness: "eager", fps: 30 },
+    slr: { model: "iris.5.glance", interim: { model: "iris.5.glimpse", rate_hz: 3 }, fps: 30 },
     metadata: { app: "conveyed" },
   };
   const r = await fetch(SS + "/realtime/client_secrets", {
     method: "POST",
-    headers: { authorization: "Bearer " + SS_KEY, "content-type": "application/json", "Sign-Speak-Beta": "slr-continuous" },
+    headers: { authorization: "Bearer " + SS_KEY, "content-type": "application/json", "x-conveyed": "1" },
     body: JSON.stringify({ expires_after_seconds: 120, session }),
   });
   const j: any = await r.json().catch(() => ({}));
