@@ -1,0 +1,12 @@
+During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before (interpreters lag).
+
+Speaker text:
+"""{s}"""
+
+Reading of the interpreter's signing:
+"""{i}"""
+
+The automatic reader makes many mistakes: words, numbers, names and details are often wrong even when the interpreter is doing a good job. Answer two questions.
+1. score: is the signing about the same subject and message as the speech? 0 to 100: 100 = clearly the same message; 60 = the same subject, with some of the same points; 30 = a related subject; 0 = a different subject, nonsense, or nothing signed.
+2. contradiction: does the signing clearly tell people to do the opposite of an instruction the speaker gave, or clearly state the opposite of a safety fact the speaker gave (for example: evacuate vs stay home, leave vs stay, safe vs not safe, do vs do not)? Ignore numbers, names, places and small details, because the reader often gets those wrong. Only true when the opposite is stated plainly.
+Reply with JSON only: {"score": n, "contradiction": true or false, "why": "max 12 words"}

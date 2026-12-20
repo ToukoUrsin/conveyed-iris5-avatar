@@ -9,6 +9,7 @@ export const STATE_TEXT: Record<State, { label: string; icon: string; tone: stri
   unclear: { label: "Checking", icon: "!", tone: "bg-warn text-white" },
   alarm: { label: "Not conveying", icon: "✕", tone: "bg-bad text-white" },
   nosign: { label: "No signing", icon: "✕", tone: "bg-bad text-white" },
+  reversal: { label: "Says the opposite?", icon: "⚠", tone: "bg-bad text-white" },
 };
 
 export function StatePill({ state, big = false, idleLabel }: { state: State; big?: boolean; idleLabel?: string }) {
@@ -20,7 +21,8 @@ export function StatePill({ state, big = false, idleLabel }: { state: State; big
     </div>
   );
 }
-export const BORDER: Record<State, string> = { idle: "#D9D4C9", listening: "#D9D4C9", ok: "#0F7B45", unclear: "#B26B00", alarm: "#C8102E", nosign: "#C8102E" };
+export const BORDER: Record<State, string> = { idle: "#D9D4C9", listening: "#D9D4C9", ok: "#0F7B45", unclear: "#B26B00", alarm: "#C8102E", nosign: "#C8102E", reversal: "#C8102E" };
+export const isRed = (s: State) => s === "alarm" || s === "nosign" || s === "reversal";
 
 export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
   const span = Math.max(length, 1);
@@ -30,14 +32,14 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
     <div className="relative h-3 w-full overflow-hidden rounded-full bg-line" aria-hidden>
       {ticks.map((k, i) => {
         const st = stateOf(ticks.slice(0, i + 1));
-        const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" ? "bg-bad" : "bg-mute/30";
+        const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" || st === "reversal" ? "bg-bad" : "bg-mute/30";
         return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: ((k.b - 10) / span) * 100 + "%", width: (10 / span) * 100 - 0.4 + "%" }} />;
       })}
     </div>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ Conveying</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
-      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ says the opposite</span>
       <span>each mark = 10 s; each check reads the last 30 s</span>
     </div>
     </div>

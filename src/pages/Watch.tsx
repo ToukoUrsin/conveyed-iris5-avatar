@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadRuns, Run } from "../runs";
 import { stateOf, Tick } from "../lib/meter";
-import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned } from "../ui";
+import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned, isRed } from "../ui";
 import { Report } from "./Report";
 
 export default function Watch() {
@@ -19,7 +19,7 @@ export default function Watch() {
   }, [run]);
   const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
   const state = stateOf(ticks);
-  const flagged = [...ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
+  const flagged = [...ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
   const lastScore = ticks.filter((k) => k.score !== null).slice(-1)[0];
 
   return (
@@ -68,7 +68,7 @@ export default function Watch() {
               </div>
               <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastSigned(run.signed, t, 1) || "…"}</p>
             </div>
-            {flagged && (state === "alarm" || state === "nosign") && <Report tick={flagged} where={run.where} />}
+            {flagged && isRed(state) && <Report tick={flagged} where={run.where} />}
             <ul className="space-y-1.5 text-[15px] text-[#555]">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
             <p className="font-mono text-xs text-mute">Recorded run · {run.recorded}</p>
           </div>

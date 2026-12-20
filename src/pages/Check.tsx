@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cropTrack, useLive } from "../lib/useLive";
-import { Columns, Shell, StatePill, Strip } from "../ui";
+import { Columns, Shell, StatePill, Strip, isRed } from "../ui";
 import { Report } from "./Report";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -45,9 +45,9 @@ export default function Check() {
   const drag = useRef<{ x: number; y: number } | null>(null);
   function pos(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
   (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, said: live.saidNow, signed: live.signedNow };
-  useEffect(() => { if (live.state === "alarm" || live.state === "nosign") navigator.vibrate?.([300, 120, 300]); }, [live.state]);
+  useEffect(() => { if (isRed(live.state)) navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
-  const flagged = [...live.ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
+  const flagged = [...live.ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
 
   return (
     <Shell active="/check">
@@ -72,7 +72,7 @@ export default function Check() {
               <li key={n} className="rounded-2xl bg-white/10 p-4"><div className="text-3xl font-bold">{n}</div><div className="mt-1 text-lg font-semibold">{h}</div><div className="mt-1 text-[15px] text-white/75">{d}</div></li>
             ))}
           </ol>)}
-        {src !== "none" && <div className="pointer-events-none absolute rounded-lg border-[3px]" style={{ left: box.x * 100 + "%", top: box.y * 100 + "%", width: box.w * 100 + "%", height: box.h * 100 + "%", borderColor: live.state === "alarm" || live.state === "nosign" ? "#C8102E" : live.state === "ok" ? "#0F7B45" : "#FFD34D" }} />}
+        {src !== "none" && <div className="pointer-events-none absolute rounded-lg border-[3px]" style={{ left: box.x * 100 + "%", top: box.y * 100 + "%", width: box.w * 100 + "%", height: box.h * 100 + "%", borderColor: isRed(live.state) ? "#C8102E" : live.state === "ok" ? "#0F7B45" : "#FFD34D" }} />}
         {src !== "none" && <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={live.state} idleLabel="Box the interpreter, then Start" /></div>}
       </div>
       {src !== "none" && !running && live.status !== "ended" && <p className="mt-2 text-sm text-mute">Drag on the picture to draw the box around the interpreter.</p>}
@@ -84,7 +84,7 @@ export default function Check() {
       </div>
       {(err || live.error) && <p className="mt-3 rounded-xl bg-white p-4 text-bad">{err || live.error}</p>}
       <div className="mt-4"><Columns said={live.saidNow} signed={live.signedNow} last={live.ticks.filter((k) => k.score !== null).slice(-1)[0]} /></div>
-      {flagged && (live.state === "alarm" || live.state === "nosign") && <div className="mt-4"><Report tick={flagged} where="shared broadcast" /></div>}
+      {flagged && isRed(live.state) && <div className="mt-4"><Report tick={flagged} where="shared broadcast" /></div>}
     </Shell>
   );
 }

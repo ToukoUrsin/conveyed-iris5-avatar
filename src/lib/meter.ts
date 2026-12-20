@@ -4,8 +4,8 @@
 // or when the last two windows have no signing while there is speech.
 export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
-export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[] };
-export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign";
+export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[]; contradiction?: boolean };
+export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign" | "reversal";
 
 export const RULE = {
   window: 10,           // seconds per window (one utterance for IRIS 5)
@@ -31,8 +31,9 @@ export function stateOf(ticks: Tick[]): State {
   const last = spoken[spoken.length - 1];
   const w = last.winSigned || [];
   if (w.length >= 2 && w.slice(-2).every((s) => !s.trim())) return "nosign";
-  const two = spoken.slice(-2).map((k) => k.score ?? 100);
-  if (two.length === 2 && two.every((s) => s < RULE.alarmBelow)) return "alarm";
+  const two = spoken.slice(-2);
+  if (two.length === 2 && two.every((k) => (k.score ?? 100) < RULE.alarmBelow)) return "alarm";
+  if (two.length === 2 && two.every((k) => k.contradiction)) return "reversal";
   return (last.score ?? 0) >= RULE.okAt ? "ok" : "unclear";
 }
 
@@ -58,11 +59,11 @@ export class SignedLog {
   list(): Signed[] { return [...this.segs.values()].sort((a, b) => a.start - b.start); }
 }
 
-export async function scoreWindow(said: string, signed: string): Promise<{ score: number | null; reason: string }> {
+export async function scoreWindow(said: string, signed: string): Promise<{ score: number | null; reason: string; contradiction?: boolean }> {
   if (!said.trim()) return { score: null, reason: "speaker silent" };
   try {
     const r = await fetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ said, signed }) });
     const j = await r.json();
-    return { score: typeof j.score === "number" ? j.score : null, reason: j.reason || "" };
+    return { score: typeof j.score === "number" ? j.score : null, reason: j.reason || "", contradiction: !!j.contradiction };
   } catch { return { score: null, reason: "scorer offline" }; }
 }

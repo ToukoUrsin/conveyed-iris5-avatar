@@ -26,17 +26,10 @@ function clientIp(req: Request) {
   return (req.headers.get("fly-client-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
 }
 
-// The scoring prompt is word for word the one pre-registered in eval/PREREG2.md (eval/offline_blocks.py).
+// The scoring prompt is word for word eval/prompt_v3.txt (pre-registered in eval/PREREG3.md).
 const PROMPT_SYSTEM = "You compare what a speaker said with what a sign language interpreter signed, to check whether the interpreter is conveying the speaker's message.";
-const PROMPT_USER = (s: string, i: string) => `During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before (interpreters lag).
-
-Speaker text:
-"""${s}"""
-
-Reading of the interpreter's signing:
-"""${i}"""
-
-The automatic reader makes many mistakes: words, numbers and details are often wrong even when the interpreter is doing a good job. Judge only whether the signing is about the same subject and message as the speech. Rate 0 to 100: 100 = clearly the same message; 60 = the same subject, with some of the same points; 30 = a related subject; 0 = a different subject, nonsense, or nothing signed. Reply with only the number.`;
+const PROMPT_V3 = "During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before (interpreters lag).\n\nSpeaker text:\n\"\"\"{s}\"\"\"\n\nReading of the interpreter's signing:\n\"\"\"{i}\"\"\"\n\nThe automatic reader makes many mistakes: words, numbers, names and details are often wrong even when the interpreter is doing a good job. Answer two questions.\n1. score: is the signing about the same subject and message as the speech? 0 to 100: 100 = clearly the same message; 60 = the same subject, with some of the same points; 30 = a related subject; 0 = a different subject, nonsense, or nothing signed.\n2. contradiction: does the signing clearly tell people to do the opposite of an instruction the speaker gave, or clearly state the opposite of a safety fact the speaker gave (for example: evacuate vs stay home, leave vs stay, safe vs not safe, do vs do not)? Ignore numbers, names, places and small details, because the reader often gets those wrong. Only true when the opposite is stated plainly.\nReply with JSON only: {\"score\": n, \"contradiction\": true or false, \"why\": \"max 12 words\"}";
+const PROMPT_USER = (s: string, i: string) => PROMPT_V3.replace("{s}", s).replace("{i}", i);
 
 async function score(said: string, signed: string) {
   const key = createHash("sha256").update(said + "\u0000" + signed).digest("hex");
@@ -51,8 +44,8 @@ async function score(said: string, signed: string) {
   if (!r.ok) return { score: null, reason: "scorer unavailable", status: r.status };
   const j: any = await r.json();
   const text = j.choices?.[0]?.message?.content || "";
-  const m = text.match(/\d+/);
-  const out = m ? { score: Math.max(0, Math.min(100, Number(m[0]))), reason: "" } : { score: null, reason: "unreadable score" };
+  let out: any = { score: null, reason: "unreadable score", contradiction: false };
+  try { const jm = text.match(/\{[\s\S]*\}/); const p = JSON.parse(jm ? jm[0] : text); out = { score: Math.max(0, Math.min(100, Number(p.score))), contradiction: !!p.contradiction, reason: String(p.why || "").slice(0, 140) }; } catch {}
   if (out.score !== null) scoreCache.set(key, out);
   if (scoreCache.size > 5000) scoreCache.clear();
   return out;

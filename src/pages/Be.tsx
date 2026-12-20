@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLive } from "../lib/useLive";
 import type { Line } from "../lib/meter";
-import { BORDER, Shell, StatePill, Strip } from "../ui";
+import { BORDER, Shell, StatePill, Strip, isRed } from "../ui";
 import { Report } from "./Report";
 
 type Brief = { title: string; where: string; audio: string; lines: Line[]; length: number; credit: string };
@@ -18,7 +18,7 @@ export default function Be() {
   useEffect(() => { if (me.current && cam) me.current.srcObject = cam; }, [cam]);
   useEffect(() => { let raf = 0; const f = () => { setT(audio.current?.currentTime || 0); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   useEffect(() => () => cam?.getTracks().forEach((x) => x.stop()), [cam]);
-  useEffect(() => { if (live.state === "alarm" || live.state === "nosign") navigator.vibrate?.([300, 120, 300]); }, [live.state]);
+  useEffect(() => { if (isRed(live.state)) navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   useEffect(() => { const a = audio.current; if (!a) return; const f = () => setTimeout(() => live.stop(), 12000); a.addEventListener("ended", f); return () => a.removeEventListener("ended", f); }, [brief]);
 
   async function camOn() {
@@ -35,7 +35,7 @@ export default function Be() {
 
   const said = brief ? brief.lines.filter((l) => l.start <= t).slice(-1).map((l) => l.text).join(" ") : "";
   const next = brief ? brief.lines.find((l) => l.start > t) : null;
-  const flagged = [...live.ticks].reverse().find((k) => k.said && (k.score ?? 0) < 15);
+  const flagged = [...live.ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
 
   return (
@@ -78,7 +78,7 @@ export default function Be() {
             </div>
             <p className="mt-2 text-xl leading-snug sm:text-2xl">{live.signedNow || "…"}</p>
           </div>
-          {flagged && (live.state === "alarm" || live.state === "nosign") && <Report tick={flagged} where={brief?.where || "advisory"} />}
+          {flagged && isRed(live.state) && <Report tick={flagged} where={brief?.where || "advisory"} />}
           {brief && <p className="text-[15px] text-[#555]">{brief.credit}</p>}
         </div>
       </section>
