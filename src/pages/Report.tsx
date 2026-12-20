@@ -9,7 +9,7 @@ export function reportText(tick: Tick, where: string) {
   return `${tick.contradiction ? "The signing may say the opposite of the speaker" : "Interpreter not conveying the message"}: ${where}, ${mmss(tick.a)}-${mmss(tick.b)} into the briefing.
 Speaker said: ${lastSentence(tick.said)}
 Signing read by Sign-Speak IRIS 5: ${tick.signed || "(nothing signed)"}
-Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100 for the last 30 seconds. ${tick.reason || ""}
+Meaning match: ${tick.score === null ? "n/a" : Math.round(tick.score)}/100 for the last 30 seconds. ${tick.reason || ""}${(tick.details || []).length ? "\nDetails to check: " + (tick.details || []).map((d) => `said "${d.said}", signed "${d.signed}"`).join("; ") : ""}
 Automatic sign reading makes mistakes. Please have a fluent signer review the broadcast at this time.`;
 }
 

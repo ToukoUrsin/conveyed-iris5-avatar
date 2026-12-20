@@ -1,0 +1,10 @@
+During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds.
+
+Speaker text:
+"""{s}"""
+
+Reading of the interpreter's signing:
+"""{i}"""
+
+List the specific safety details where the signing gives a DIFFERENT value than the speaker for the same item. Only these kinds of item: a named place, zone, shelter, road or area, including where people should go and whether it is open, closed or full; a time, date or day; a number or amount. Example: said "zones A and B", signed "zones C and D". Do not list: details the signing leaves out; vague or missing words; different wording with the same meaning ("persons" vs "people"); instructions or warnings that are reversed or denied (those are checked separately); who does what. Most of the time the list is empty.
+Reply with JSON only: {"diffs": [{"said": "max 6 words from the speaker", "signed": "max 6 words from the reading"}]} with at most 3 items.

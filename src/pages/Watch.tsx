@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadRuns, Run } from "../runs";
 import { stateOf, Tick } from "../lib/meter";
-import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned, isRed } from "../ui";
+import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
 
 export default function Watch() {
@@ -75,6 +75,7 @@ export default function Watch() {
               <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastSigned(run.signed, t, 1) || "…"}</p>
             </div>
             {flagged && <Report tick={flagged} where={run.where} />}
+            <DetailNotes ticks={ticks} />
             <ul className="space-y-1.5 text-[15px] text-[#555]">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
             <p className="font-mono text-xs text-mute">Recorded run · {run.recorded}</p>
           </div>

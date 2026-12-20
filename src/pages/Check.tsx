@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cropTrack, useLive } from "../lib/useLive";
-import { Columns, Shell, StatePill, Strip, isRed } from "../ui";
+import { Columns, Shell, StatePill, Strip, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -60,6 +60,7 @@ export default function Check() {
         <label className={"rounded-full bg-white px-5 py-2.5 font-semibold shadow-sm " + (running ? "opacity-40" : "cursor-pointer")}>
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
+        {typeof navigator !== "undefined" && !(navigator.mediaDevices as any)?.getDisplayMedia && <p className="w-full text-sm text-mute">Sharing a live tab needs a desktop browser. On this device, open a video file.</p>}
       </div>
       <div ref={wrap} className="relative touch-none select-none overflow-hidden rounded-3xl bg-black shadow-lg"
         onPointerDown={(e) => { if (src === "none" || running) return; drag.current = pos(e); }}
@@ -85,6 +86,7 @@ export default function Check() {
       {(err || live.error) && <p className="mt-3 rounded-xl bg-white p-4 text-bad">{err || live.error}</p>}
       <div className="mt-4"><Columns said={live.saidNow} signed={live.signedNow} last={live.ticks.filter((k) => k.score !== null).slice(-1)[0]} /></div>
       {flagged && isRed(live.state) && <div className="mt-4"><Report tick={flagged} where="shared broadcast" /></div>}
+      <div className="mt-4"><DetailNotes ticks={live.ticks} /></div>
     </Shell>
   );
 }

@@ -99,3 +99,19 @@ export function InsetView({ src, poster, inset, vref, border, children, onEnded 
     </div>
   );
 }
+
+const mmss2 = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+// Places, zones, times and numbers the signing states differently. Never part of the alarm: the reader misreads them.
+export function DetailNotes({ ticks }: { ticks: Tick[] }) {
+  const seen = new Map<string, { said: string; signed: string; a: number; b: number }>();
+  for (const t of ticks) for (const d of t.details || []) { const k = (d.said + "|" + d.signed).toLowerCase(); if (!seen.has(k)) seen.set(k, { ...d, a: t.a, b: t.b }); }
+  const items = [...seen.values()].slice(-3);
+  if (!items.length) return null;
+  return (
+    <div className="rounded-2xl border-2 border-warn bg-white p-5">
+      <div className="text-lg font-bold text-warn">Check these details</div>
+      <ul className="mt-2 space-y-1.5 text-base">{items.map((d) => <li key={d.said + d.signed}>Said <b>“{d.said}”</b>, signed <b>“{d.signed}”</b> <span className="font-mono text-sm text-mute">{mmss2(d.a)}-{mmss2(d.b)}</span></li>)}</ul>
+      <p className="mt-2 text-[15px] text-[#555]">The sign reader often misreads numbers and names, so these never turn the meter red on their own. A fluent signer should check them.</p>
+    </div>
+  );
+}

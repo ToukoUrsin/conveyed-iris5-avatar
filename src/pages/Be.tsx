@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLive } from "../lib/useLive";
 import type { Line } from "../lib/meter";
-import { BORDER, Shell, StatePill, Strip, isRed } from "../ui";
+import { BORDER, Shell, StatePill, Strip, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
 
 type Brief = { title: string; where: string; audio: string; lines: Line[]; length: number; credit: string };
@@ -79,6 +79,7 @@ export default function Be() {
             <p className="mt-2 text-xl leading-snug sm:text-2xl">{live.signedNow || "…"}</p>
           </div>
           {flagged && isRed(live.state) && <Report tick={flagged} where={brief?.where || "advisory"} />}
+          <DetailNotes ticks={live.ticks} />
           {brief && <p className="text-[15px] text-[#555]">{brief.credit}</p>}
         </div>
       </section>

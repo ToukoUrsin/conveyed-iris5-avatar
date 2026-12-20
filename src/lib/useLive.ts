@@ -66,7 +66,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
               const said = saidIn(saidLines(), a, b);
               const signed = blk.map((s) => s.text).join(" ").trim();
               const winSigned = blk.map((s) => s.text);
-              scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, said, signed, winSigned }].sort((x, y) => x.b - y.b)));
+              scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b)));
             }
           }
         }
