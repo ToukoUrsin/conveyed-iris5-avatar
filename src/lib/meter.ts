@@ -14,7 +14,7 @@ export const RULE = {
   settle: 5,            // wait this long after a window ends before scoring it (late locks)
   rolling: 3,
   alarmBelow: 8.34,     // calibrated: mean of 3 windows below this = not conveying
-  okAt: 35,             // mean of 3 windows at or above this = conveying
+  okAt: 25,             // mean of 3 windows at or above this = conveying
   warnBelow: 15,        // one window below this = amber "check"
 };
 
