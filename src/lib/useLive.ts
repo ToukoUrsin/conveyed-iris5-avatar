@@ -40,7 +40,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
     } catch { rec.current = null; }
   }
   // every new difference gets one second look; the answer is written into all checks that list it
-  async function secondLooks(said: string, details: Detail[], blk: { start: number; text: string }[]) {
+  async function secondLooks(details: Detail[], blk: { start: number; text: string }[]) {
     for (const d of details) {
       const seen = looked.current.find((x) => sameDetail(x, d));
       if (seen) continue;
@@ -48,8 +48,8 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
       const mine: Detail = { ...d, look: "pending", a: w.start, b: w.start + RULE.window };
       looked.current.push(mine); mark();
       const clip = await clips.current.get(w.start);
-      const r = clip && clip.size > 2000 ? await lookAgain(said, d, clip) : null;
-      mine.look = !r ? "failed" : r.confirmed ? "confirmed" : "cleared"; mine.reading = r?.reading; mark();
+      const r = clip && clip.size > 2000 ? await lookAgain(d, clip) : null;
+      mine.look = r?.verdict || "unsure"; mine.reading = r?.reading; mark();
     }
   }
   const mark = () => setTicks((ks) => ks.map((k) => ({ ...k, details: (k.details || []).map((d) => ({ ...d, ...(looked.current.find((x) => sameDetail(x, d)) || {}) })) })));
@@ -102,7 +102,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
               scoreWindow(said, signed).then((r) => {
                 setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b));
                 // a wrong value only matters when the signing is otherwise on the message
-                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(said, r.details, blk); else mark();
+                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(r.details, blk); else mark();
               });
             }
           }

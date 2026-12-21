@@ -113,13 +113,13 @@ export function DetailNotes({ ticks }: { ticks: Tick[] }) {
     return (
       <div key={d.said + d.signed} role={red ? "alert" : undefined} className={"overflow-hidden rounded-2xl border-[3px] bg-white " + (red ? "border-bad" : "border-warn")}>
         <div className={"flex items-center justify-between gap-3 px-5 py-2.5 font-bold text-white " + (red ? "bg-bad" : "bg-warn")}>
-          <span className="text-lg">{red ? "≠ Wrong detail" : "! Checking a detail"}</span><span className="font-mono text-sm font-normal">{mmss2(d.a)}-{mmss2(d.b)}</span>
+          <span className="text-lg">{red ? "≠ Wrong detail" : d.look === "pending" ? "! Checking a detail" : "! Check this detail"}</span><span className="font-mono text-sm font-normal">{mmss2(d.a)}-{mmss2(d.b)}</span>
         </div>
         <div className="grid grid-cols-2 divide-x-2 divide-line">
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The official said</div><div className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{d.said}</div></div>
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The interpreter signed</div><div className={"mt-1 text-2xl font-bold leading-tight sm:text-3xl " + (red ? "text-bad" : "text-warn")}>{d.signed}</div></div>
         </div>
-        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read the same 10 seconds separately and both got this. Trust the official's words, not the signing." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
+        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read these 10 seconds separately, and both readings fit this value, not the official's. Go by the official's words." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
       </div>);
   })}</>;
 }

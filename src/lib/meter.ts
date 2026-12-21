@@ -6,7 +6,7 @@ export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
 export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[]; contradiction?: boolean; details?: Detail[] };
 // look: what the second reading of the same 10 s said about this difference (see /api/second-look)
-export type Detail = { said: string; signed: string; look?: "pending" | "confirmed" | "cleared" | "failed"; reading?: string; a?: number; b?: number };
+export type Detail = { said: string; signed: string; look?: "pending" | "confirmed" | "cleared" | "unsure"; reading?: string; a?: number; b?: number };
 export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign" | "reversal" | "detail";
 
 export const RULE = {
@@ -71,9 +71,9 @@ export function windowOf(detail: Detail, winSigned: string[]) {
   return best;
 }
 export const sameDetail = (a: Detail, b: Detail) => a.said.toLowerCase() === b.said.toLowerCase() && a.signed.toLowerCase() === b.signed.toLowerCase();
-export async function lookAgain(said: string, d: Detail, clip: Blob): Promise<{ confirmed: boolean; reading: string } | null> {
+export async function lookAgain(d: Detail, clip: Blob): Promise<{ verdict: "confirmed" | "cleared" | "unsure"; reading: string } | null> {
   try {
-    const f = new FormData(); f.set("said", said); f.set("item_said", d.said); f.set("item_signed", d.signed); f.set("clip", clip, "window.webm");
+    const f = new FormData(); f.set("item_said", d.said); f.set("item_signed", d.signed); f.set("clip", clip, "window.webm");
     const r = await fetch("/api/second-look", { method: "POST", body: f });
     return r.ok ? await r.json() : null;
   } catch { return null; }

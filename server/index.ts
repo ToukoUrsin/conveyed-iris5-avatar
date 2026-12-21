@@ -94,29 +94,37 @@ async function details(said: string, signed: string) {
   return out;
 }
 // Second look: the 10 s window that held the wrong detail is read again by IRIS 5 Gaze, on its own.
-// The detail counts as wrong only if this reading gives a different value for the same item too, and the same one.
+// Then the scorer is asked which of the two values that second reading supports, in both orders (eval/prompt_second_look.txt).
+// Confirmed wrong only if it never supports the official's value and supports the wrong one.
 const LOOK_MODEL = "iris.5.gaze";
-const meet = (a: string, b: string) => { const x = toks(a), y = toks(b); return [...x].some((w) => y.has(w)); };
-// what makes the signed value different from the spoken one ("zone C" against "zone A" -> "c")
-const differs = (d: { said: string; signed: string }) => { const a = toks(d.said); return [...toks(d.signed)].filter((w) => !a.has(w)); };
-export function sameWrongValue(first: { said: string; signed: string }, again: { said: string; signed: string }[]) {
-  const v = new Set(differs(first));
-  return again.some((d) => meet(d.said, first.said) && differs(d).some((w) => v.has(w)));
+const PROMPT_LOOK = "Two automatic readers watched the same 10 seconds of a sign language interpreter at an emergency briefing. The first reader and the speaker disagree about one detail. The second reader worked on its own and did not see either value.\n\nSecond reader's text:\n\"\"\"{r}\"\"\"\n\nWhich value does the second reader's text support?\n1: \"{a}\"\n2: \"{b}\"\nFingerspelled names come out misspelled or run together into one odd word, so compare the letters (for example the odd word \"ROUTB\" or \"TOUTB\" supports \"Route B\" and not \"Route D\"). Answer 0 if the text supports neither, both, or leaves the detail out.\nReply with JSON only: {\"value\": 0, 1 or 2}";
+async function supports(reading: string, a: string, b: string): Promise<number> {
+  const r = await fetch(LLM_BASE + "/chat/completions", {
+    method: "POST", headers: { authorization: "Bearer " + LLM_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ model: LLM_MODEL, temperature: 0, messages: [{ role: "user", content: PROMPT_LOOK.replace("{r}", () => reading.slice(0, 1500)).replace("{a}", () => a).replace("{b}", () => b) }] }),
+  }).catch(() => null);
+  const t = r?.ok ? ((await r.json().catch(() => ({}))) as any).choices?.[0]?.message?.content || "" : "";
+  try { return Number(JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "{}").value) || 0; } catch { return 0; }
+}
+export async function verdict(reading: string, said: string, signed: string): Promise<"confirmed" | "cleared" | "unsure"> {
+  if (!reading) return "unsure";
+  const [x, y] = await Promise.all([supports(reading, said, signed), supports(reading, signed, said)]);
+  const forSaid = Number(x === 1) + Number(y === 2), forSigned = Number(x === 2) + Number(y === 1);
+  return forSaid ? "cleared" : forSigned ? "confirmed" : "unsure";
 }
 async function secondLook(req: Request) {
   rollDay();
   if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
   if (Number(req.headers.get("content-length") || 0) > 6_000_000) return json({ error: "clip too large" }, 413);
   if (looksToday >= DAILY_LOOKS || overPerHour("look", clientIp(req), 40)) return json({ error: "No second looks left right now." }, 429);
-  const f = await req.formData(); const clip = f.get("clip"); const said = String(f.get("said") || "").slice(0, 3000);
+  const f = await req.formData(); const clip = f.get("clip");
   const first = { said: String(f.get("item_said") || "").slice(0, 80), signed: String(f.get("item_signed") || "").slice(0, 80) };
-  if (!(clip instanceof Blob) || clip.size > 6_000_000 || !said || !first.said) return json({ error: "clip, said and item are needed" }, 400);
+  if (!(clip instanceof Blob) || clip.size > 6_000_000 || !first.signed || !first.said) return json({ error: "clip, item_said and item_signed are needed" }, 400);
   looksToday++;
   const data = Buffer.from(await clip.arrayBuffer()).toString("base64");
   const j = await ssJob("/sign/translations", { model: LOOK_MODEL, input: { data, mime_type: (clip.type || "video/webm").split(";")[0] } }, 45_000);
   const reading = String(j.text || "").trim();
-  const again = await details(said, reading);
-  return json({ model: LOOK_MODEL, reading, confirmed: sameWrongValue(first, again) });
+  return json({ model: LOOK_MODEL, reading, verdict: await verdict(reading, first.said, first.signed) });
 }
 
 // The official's own words, signed by the Sign-Speak avatar.
