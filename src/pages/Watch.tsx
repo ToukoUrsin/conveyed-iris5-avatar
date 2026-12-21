@@ -3,6 +3,7 @@ import { loadRuns, Run } from "../runs";
 import { stateOf, Tick } from "../lib/meter";
 import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
+import { RealCases } from "./RealCases";
 
 export default function Watch() {
   const [runs, setRuns] = useState<Run[]>([]);
@@ -35,6 +36,7 @@ export default function Watch() {
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
+          <a href="#real" className="rounded-full px-3 py-3 text-base font-semibold text-bad underline decoration-2 underline-offset-4">The real 2017 briefing: red in 40 s</a>
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-3 py-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
         </div>
         {asl && (
@@ -81,6 +83,7 @@ export default function Watch() {
           </div>
         </section>
       )}
+      <RealCases />
     </Shell>
   );
 }
