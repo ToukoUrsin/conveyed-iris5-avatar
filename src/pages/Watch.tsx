@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadRuns, Run } from "../runs";
 import { stateOf, Tick } from "../lib/meter";
-import { BORDER, InsetView, Shell, StatePill, Strip, lastLines, lastSigned, isRed, DetailNotes } from "../ui";
+import { firstRed } from "../lib/flag";
+import { BORDER, Broadcast, Shell, StatePill, Strip, lastLines, lastSigned, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
-import { RealCases } from "./RealCases";
+import { RealMessage } from "./RealMessage";
 
 export default function Watch() {
   const [runs, setRuns] = useState<Run[]>([]);
   const [i, setI] = useState(0);
   const [t, setT] = useState(0);
   const [muted, setMuted] = useState(true);
+  const [ended, setEnded] = useState(false);
   const [asl, setAsl] = useState(false);
   const v = useRef<HTMLVideoElement>(null);
   useEffect(() => { loadRuns().then(setRuns); }, []);
@@ -21,70 +23,61 @@ export default function Watch() {
   const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
   const st0 = stateOf(ticks);
   const state = st0 === "idle" && t > 0.5 ? "listening" : st0;
-  const flaggedNow = isRed(state) ? [...ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction)) : undefined;
-  const [sticky, setSticky] = useState<{ run: string; tick: Tick } | null>(null);
-  useEffect(() => { if (flaggedNow && run && (!sticky || sticky.run !== run.id)) setSticky({ run: run.id, tick: flaggedNow }); }, [flaggedNow, run]);
-  const flagged = sticky && run && sticky.run === run.id ? sticky.tick : undefined;
-  const [ended, setEnded] = useState(false);
-  const lastScore = ticks.filter((k) => k.score !== null).slice(-1)[0];
+  // the first red stays on screen, so a viewer who looks away still gets the message
+  const first = useMemo(() => firstRed(ticks), [ticks]);
+  const pick = (k: number) => { setI(k); setEnded(false); setT(0); };
+  const replay = () => { const el = v.current; if (el) { el.currentTime = 0; el.play(); setEnded(false); } };
 
   return (
     <Shell active="/">
-      <section className="pt-2 pb-6 sm:pt-6">
-        <h1 className="max-w-4xl text-4xl font-bold leading-[1.0] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
-        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Deaf viewers see it first when the interpreter beside an official is not signing the message. Conveyed reads the signing with Sign-Speak IRIS 5, compares it with what is said, and in under a minute turns what you saw into evidence a hearing office can read.</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
-          <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
-          <a href="/report" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Report in ASL</a>
-          <a href="#real" className="rounded-full px-3 py-3 text-base font-semibold text-bad underline decoration-2 underline-offset-4">The real 2017 briefing: red in 40 s</a>
-          <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-3 py-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
+      <section className="grid items-end gap-6 pt-2 pb-7 sm:pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div>
+          <h1 className="text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl">When the interpreter is wrong, get the real message.</h1>
+          <p className="mt-4 max-w-[60ch] text-lg text-[#4b4f55]">For Deaf viewers of emergency briefings. Conveyed reads the interpreter with Sign-Speak IRIS 5, hears the official, and tells you in under a minute when the two do not match. Then it shows you what was really said, in English and ASL.</p>
+          <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="mt-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide the ASL" : "This page in ASL"}</button>
+          {asl && <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="mt-3 block w-full max-w-sm rounded-2xl" aria-label="This page in ASL, by Sign-Speak's avatar" />}
         </div>
-        {asl && (
-          <figure className="mt-4 max-w-sm overflow-hidden rounded-2xl bg-white shadow-sm">
-            <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="block w-full" />
-            <figcaption className="px-4 py-2 text-sm text-mute">Signed by the Sign-Speak avatar from the text above.</figcaption>
-          </figure>
-        )}
+        <figure className="rounded-2xl bg-white p-5 shadow-sm">
+          <blockquote className="text-xl font-semibold leading-snug">“I asked other people if the hurricane was actually headed straight for us. I had no idea.”</blockquote>
+          <figcaption className="mt-2 text-[15px] leading-snug text-[#4b4f55]">Julie Beacham-Hooie, a deaf resident of Bradenton, Florida, after her county's 2017 Hurricane Irma briefing was signed by a man who was not a trained interpreter. <a className="underline" href="https://weather.com/news/news/sign-language-pizza-bear-monster-irma" target="_blank" rel="noreferrer">The Weather Channel, 18 Sept 2017</a>. She has no connection to Conveyed.</figcaption>
+        </figure>
       </section>
 
-      {!run && <div className="aspect-video w-full animate-pulse rounded-3xl bg-white" />}
+      <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Recorded briefings">
+        {runs.map((r, k) => <button key={r.id} role="tab" aria-selected={k === i} onClick={() => pick(k)} className={"shrink-0 rounded-full px-4 py-2 text-[15px] font-semibold " + (k === i ? "bg-ink text-white" : "bg-white shadow-sm")}>{r.title}</button>)}
+      </div>
+      {!run && <div className="aspect-video w-full rounded-3xl bg-white" />}
       {run && (
-        <section className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <div>
-            <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Recorded briefings">
-              {runs.map((r, k) => <button key={r.id} role="tab" aria-selected={k === i} onClick={() => { setI(k); setEnded(false); }} className={"rounded-full px-4 py-2 text-sm font-semibold " + (k === i ? "bg-ink text-white" : "bg-white shadow-sm")}>{r.title}</button>)}
+        <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div className="lg:sticky lg:top-4">
+            <Broadcast key={run.id} src={run.video} poster={run.poster} box={run.box} vref={v} color={BORDER[state]} muted={muted} onEnded={() => setEnded(true)}>
+              <div className="absolute left-3 top-3 sm:left-4 sm:top-4"><StatePill state={state} big /></div>
+              {ended && <button onClick={replay} className="absolute bottom-3 right-3 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">Replay</button>}
+            </Broadcast>
+            <div className="mt-3"><Strip ticks={ticks} length={run.length} /></div>
+            <div className="mt-3 flex items-start justify-between gap-4 text-[15px] leading-snug text-[#4b4f55]">
+              <p>{run.about}</p>
+              <button onClick={() => setMuted(!muted)} className="shrink-0 rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button>
             </div>
-            <InsetView src={run.video} poster={run.poster} inset={run.inset} vref={v} border={BORDER[state]} onEnded={() => setEnded(true)}>
-              <div className="absolute left-3 top-3"><StatePill state={state} /></div>
-              {ended && <button onClick={() => { const el = v.current; if (el) { el.currentTime = 0; el.play(); setEnded(false); } }} className="absolute bottom-3 right-3 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">Replay</button>}
-            </InsetView>
-            <div className="mt-2 flex items-center justify-between text-sm text-mute">
-              <span>Interpreter, as cropped from the broadcast</span>
-              <button onClick={() => { const el = v.current; if (el) { el.muted = !el.muted; setMuted(el.muted); } }} className="rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button>
-            </div>
-            <div className="mt-4"><Strip ticks={ticks} length={run.length} /></div>
           </div>
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Speaker said</div>
-              <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastLines(run.said, t, 1) || "…"}</p>
-            </div>
-            <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6" style={{ boxShadow: "inset 4px 0 0 " + BORDER[state] }}>
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.12em] text-mute">
-                <span>Interpreter signed, read by IRIS 5</span>
-                
-              </div>
-              <p className="mt-2 text-xl leading-snug sm:text-2xl">{lastSigned(run.signed, t, 1) || "…"}</p>
-            </div>
-            {flagged && <Report tick={flagged} where={run.where} />}
+            {first && <RealMessage state={first.state} tick={first.tick} clip={run.clip} />}
             <DetailNotes ticks={ticks} />
-            <ul className="space-y-1.5 text-[15px] text-[#555]">{run.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-            <p className="font-mono text-xs text-mute">Recorded run · {run.recorded}</p>
+            <div className="rounded-2xl bg-white p-5 shadow-sm">
+              <div className="text-sm font-semibold text-mute">The official is saying</div>
+              <p className="mt-1 text-xl leading-snug">{lastLines(run.said, t, 1) || "…"}</p>
+              <div className="mt-4 border-t-2 border-line pt-4 text-sm font-semibold text-mute">The interpreter is signing, read by IRIS 5</div>
+              <p className="mt-1 text-xl leading-snug" style={{ color: isRed(state) ? BORDER[state] : undefined }}>{lastSigned(run.signed, t, 1) || "…"}</p>
+            </div>
+            {first && <Report tick={first.tick} state={first.state} where={run.where} real={run.clip?.text} />}
+            <p className="text-sm text-mute">{run.credit} {run.recorded}</p>
           </div>
         </section>
       )}
-      <RealCases />
+      <section className="mt-14 grid gap-4 sm:grid-cols-3">
+        {[["/check", "Check a broadcast", "Share the tab, open a video, or point your phone at the TV. Works on any briefing with an interpreter on screen."], ["/report", "Report it in ASL", "Sign what you saw. IRIS 5 writes the English, you edit it, and it goes to the office that held the briefing."], ["/be", "Sign it yourself", "Turn on your camera and interpret a hurricane advisory. Stay on message, or try to fool it."]].map(([h, a, b]) => (
+          <a key={h} href={h} className="rounded-2xl bg-white p-5 shadow-sm hover:shadow-md"><div className="text-xl font-bold">{a}</div><p className="mt-1 text-[15px] leading-snug text-[#4b4f55]">{b}</p></a>))}
+      </section>
     </Shell>
   );
 }

@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { cropTrack, useLive } from "../lib/useLive";
 import { Columns, Shell, StatePill, Strip, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
+import { RealMessage } from "./RealMessage";
+import { firstRed } from "../lib/flag";
 
 type Box = { x: number; y: number; w: number; h: number };
 
 export default function Check() {
   const v = useRef<HTMLVideoElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
-  const [src, setSrc] = useState<"none" | "tab" | "file">("none");
+  const [src, setSrc] = useState<"none" | "tab" | "file" | "camera">("none");
   const [box, setBox] = useState<Box>({ x: 0.645, y: 0.22, w: 0.325, h: 0.68 });
   const boxRef = useRef(box); boxRef.current = box;
   const [err, setErr] = useState("");
@@ -25,6 +27,15 @@ export default function Check() {
       if (!s.getAudioTracks().length) setErr("No tab audio was shared, so the speaker cannot be heard. Share again and tick 'Also share tab audio'.");
     } catch { setErr("Sharing was cancelled."); }
   }
+  // a phone or laptop camera pointed at the TV: the back camera for the picture, the microphone for the official
+  async function useCamera() {
+    setErr("");
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      stream.current?.getTracks().forEach((x) => x.stop());
+      stream.current = s; v.current!.srcObject = s; v.current!.muted = true; await v.current!.play(); setSrc("camera");
+    } catch { setErr("The camera and microphone could not be opened. Allow both for this site and try again."); }
+  }
   function useFile(f: File) {
     setErr(""); const el = v.current!; el.srcObject = null; el.src = URL.createObjectURL(f); el.muted = false; setSrc("file");
   }
@@ -32,7 +43,7 @@ export default function Check() {
     const el = v.current!; setErr("");
     crop.current = cropTrack(el, () => boxRef.current);
     let audio: MediaStreamTrack | null = null;
-    if (src === "tab") audio = stream.current?.getAudioTracks()[0] || null;
+    if (src === "tab" || src === "camera") audio = stream.current?.getAudioTracks()[0] || null;
     else { const cs = (el as any).captureStream?.() as MediaStream | undefined; audio = cs?.getAudioTracks()[0] || null; }
     if (!audio) { setErr("This browser could not capture the briefing's sound. Use Chrome or Edge."); }
     t0.current = performance.now();
@@ -44,23 +55,24 @@ export default function Check() {
   // drag to draw the interpreter box
   const drag = useRef<{ x: number; y: number } | null>(null);
   function pos(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
-  (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, said: live.saidNow, signed: live.signedNow };
+  (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, segments: live.segments(), saidLines: live.said() };
   useEffect(() => { if (isRed(live.state)) navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
-  const flagged = [...live.ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
+  const first = firstRed(live.ticks);
+  const canShare = typeof navigator !== "undefined" && !!(navigator.mediaDevices as any)?.getDisplayMedia;
 
   return (
     <Shell active="/check">
       <section className="pt-4 pb-5 sm:pt-8">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Check a broadcast.</h1>
-        <p className="mt-3 max-w-2xl text-lg text-mute">Share the browser tab where a briefing is playing, or open a video file. Draw a box around the interpreter. Conveyed hears the speaker and reads the signing, both with Sign-Speak.</p>
+        <p className="mt-3 max-w-2xl text-lg text-mute">Pick where the briefing is playing and draw a box around the interpreter. Conveyed hears the official and reads the signing, both with Sign-Speak. Nothing you share is stored.</p>
       </section>
       <div className="mb-3 flex flex-wrap gap-3">
-        {typeof navigator !== "undefined" && !!(navigator.mediaDevices as any)?.getDisplayMedia && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}
+        {canShare && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}
+        <button onClick={useCamera} disabled={running} className={"rounded-full px-5 py-2.5 font-semibold disabled:opacity-40 " + (canShare ? "bg-white shadow-sm" : "bg-ink text-white")}>Point my camera at the TV</button>
         <label className={"rounded-full bg-white px-5 py-2.5 font-semibold shadow-sm " + (running ? "opacity-40" : "cursor-pointer")}>
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
-        {typeof navigator !== "undefined" && !(navigator.mediaDevices as any)?.getDisplayMedia && <p className="w-full text-sm text-mute">Sharing a live tab needs a desktop browser. On this device, open a video file.</p>}
       </div>
       <div ref={wrap} className="relative touch-none select-none overflow-hidden rounded-3xl bg-black shadow-lg"
         onPointerDown={(e) => { if (src === "none" || running) return; drag.current = pos(e); }}
@@ -69,7 +81,7 @@ export default function Check() {
         <video ref={v} playsInline className="block aspect-video w-full bg-[#1d2733] object-contain" />
         {src === "none" && (
           <ol className="absolute inset-0 grid content-center gap-2 overflow-y-auto p-3 text-white sm:grid-cols-3 sm:gap-6 sm:p-10">
-            {[["1", "Share the tab", "where a briefing with an interpreter is playing, with its sound. Or open a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the meter", "Green while the signing carries the message. Red when it stops."]].map(([n, h, d]) => (
+            {[["1", "Pick the briefing", "A browser tab with its sound, your camera pointed at the TV, or a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the box", "Green: no problem found. Red: you get the official's words."]].map(([n, h, d]) => (
               <li key={n} className="rounded-2xl bg-white/10 p-2 sm:p-4"><div className="text-lg font-bold sm:text-3xl">{n} <span className="sm:hidden">{h}</span></div><div className="mt-1 hidden text-lg font-semibold sm:block">{h}</div><div className="mt-1 hidden text-[15px] text-white/75 sm:block">{d}</div></li>
             ))}
           </ol>)}
@@ -77,6 +89,8 @@ export default function Check() {
         {src !== "none" && <div className="absolute left-3 top-3 sm:left-5 sm:top-5"><StatePill state={live.state} idleLabel="Box the interpreter, then Start" /></div>}
       </div>
       {src !== "none" && !running && live.status !== "ended" && <p className="mt-2 text-sm text-mute">Drag on the picture to draw the box around the interpreter.</p>}
+      {first && <div className="mt-4"><RealMessage state={first.state} tick={first.tick} /></div>}
+      <div className="mt-4 space-y-4 empty:hidden"><DetailNotes ticks={live.ticks} /></div>
       <div className="mt-3"><Strip ticks={live.ticks} length={Math.max(60, (live.ticks.slice(-1)[0]?.t || 0) + 10)} /></div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {!running ? <button disabled={src === "none"} onClick={start} className="rounded-full bg-ink px-6 py-3 font-semibold text-white disabled:bg-[#6B6B6B]">Start checking</button>
@@ -85,8 +99,7 @@ export default function Check() {
       </div>
       {(err || live.error) && <p className="mt-3 rounded-xl bg-white p-4 text-bad">{err || live.error}</p>}
       <div className="mt-4"><Columns said={live.saidNow} signed={live.signedNow} last={live.ticks.filter((k) => k.score !== null).slice(-1)[0]} /></div>
-      {flagged && isRed(live.state) && <div className="mt-4"><Report tick={flagged} where="shared broadcast" /></div>}
-      <div className="mt-4"><DetailNotes ticks={live.ticks} /></div>
+      {first && <div className="mt-4"><Report tick={first.tick} state={first.state} where="the briefing I was watching" /></div>}
     </Shell>
   );
 }

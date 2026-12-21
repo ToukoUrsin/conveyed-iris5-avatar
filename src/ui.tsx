@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import type { State, Tick, Line, Signed } from "./lib/meter";
+import type { State, Tick, Line, Signed, Detail } from "./lib/meter";
 import { stateOf } from "./lib/meter";
 
 export const STATE_TEXT: Record<State, { label: string; icon: string; tone: string }> = {
@@ -9,7 +9,8 @@ export const STATE_TEXT: Record<State, { label: string; icon: string; tone: stri
   unclear: { label: "Checking", icon: "!", tone: "bg-warn text-white" },
   alarm: { label: "Not conveying", icon: "✕", tone: "bg-bad text-white" },
   nosign: { label: "No signing", icon: "✕", tone: "bg-bad text-white" },
-  reversal: { label: "Says the opposite?", icon: "⚠", tone: "bg-bad text-white" },
+  reversal: { label: "Says the opposite", icon: "⚠", tone: "bg-bad text-white" },
+  detail: { label: "Wrong detail", icon: "≠", tone: "bg-bad text-white" },
 };
 
 export function StatePill({ state, big = false, idleLabel }: { state: State; big?: boolean; idleLabel?: string }) {
@@ -21,8 +22,8 @@ export function StatePill({ state, big = false, idleLabel }: { state: State; big
     </div>
   );
 }
-export const BORDER: Record<State, string> = { idle: "#D9D4C9", listening: "#D9D4C9", ok: "#0F7B45", unclear: "#B26B00", alarm: "#C8102E", nosign: "#C8102E", reversal: "#C8102E" };
-export const isRed = (s: State) => s === "alarm" || s === "nosign" || s === "reversal";
+export const BORDER: Record<State, string> = { idle: "#D9D4C9", listening: "#D9D4C9", ok: "#0F7B45", unclear: "#B26B00", alarm: "#C8102E", nosign: "#C8102E", reversal: "#C8102E", detail: "#C8102E" };
+export const isRed = (s: State) => s === "alarm" || s === "nosign" || s === "reversal" || s === "detail";
 
 export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
   const span = Math.max(length, 1);
@@ -32,14 +33,14 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
     <div className="relative h-3 w-full overflow-hidden rounded-full bg-line" aria-hidden>
       {ticks.map((k, i) => {
         const st = stateOf(ticks.slice(0, i + 1));
-        const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : st === "alarm" || st === "nosign" || st === "reversal" ? "bg-bad" : "bg-mute/30";
+        const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : isRed(st) ? "bg-bad" : "bg-mute/30";
         return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: ((k.b - 10) / span) * 100 + "%", width: (10 / span) * 100 - 0.4 + "%" }} />;
       })}
     </div>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ No problem found</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
-      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ says the opposite</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ opposite · ≠ wrong detail</span>
       <span>each mark = 10 s; each check reads the last 30 s</span>
     </div>
     </div>
@@ -65,7 +66,7 @@ export function Columns({ said, signed, last }: { said: string; signed: string; 
 }
 
 export function Shell({ children, active }: { children: ReactNode; active?: string }) {
-  const nav = [["/", "Watch", "Watch"], ["/be", "Be the interpreter", "Try"], ["/check", "Check a broadcast", "Check"], ["/report", "Report in ASL", "Report"], ["/how", "How it works", "How"]];
+  const nav = [["/", "Watch", "Watch"], ["/check", "Check a broadcast", "Check"], ["/report", "Report in ASL", "Report"], ["/be", "Sign it yourself", "Try"], ["/how", "How it works", "How"]];
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 py-4">
@@ -88,30 +89,37 @@ export function lastSigned(s: (Signed & { seen?: number })[], t: number, n = 2) 
   return s.filter((x) => (x.seen ?? x.end) <= t).slice(-n).map((x) => x.text).join(" ");
 }
 
-export function InsetView({ src, poster, inset, vref, border, children, onEnded }: { src: string; poster?: string; inset: { x: number; y: number; w: number; h: number }; vref: React.RefObject<HTMLVideoElement | null>; border: string; children?: ReactNode; onEnded?: () => void }) {
-  const aspect = (inset.w * 16) / (inset.h * 9);
-  const vw = 100 / inset.w;
-  const top = -((inset.y * 9) / 16) / (inset.w / aspect) * 100;
+// The whole broadcast, with the interpreter boxed in the colour of the verdict.
+export function Broadcast({ src, poster, box, vref, color, muted, children, onEnded }: { src: string; poster: string; box: { x: number; y: number; w: number; h: number }; vref: React.RefObject<HTMLVideoElement | null>; color: string; muted: boolean; children?: ReactNode; onEnded?: () => void }) {
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl bg-[#2b3a4a] shadow-lg" style={{ aspectRatio: String(aspect), outline: "4px solid " + border, outlineOffset: "-4px" }}>
-      <video ref={vref} src={src} poster={poster} autoPlay muted playsInline onEnded={onEnded} className="absolute max-w-none" style={{ width: vw + "%", left: -(inset.x / inset.w) * 100 + "%", top: top + "%" }} />
+    <div className="relative overflow-hidden rounded-3xl bg-[#1d2733] shadow-lg">
+      <video ref={vref} src={src} poster={poster} autoPlay muted={muted} playsInline onEnded={onEnded} className="block aspect-video w-full" />
+      <div className="pointer-events-none absolute rounded-xl transition-colors" style={{ left: box.x * 100 + "%", top: box.y * 100 + "%", width: box.w * 100 + "%", height: box.h * 100 + "%", boxShadow: "0 0 0 5px " + color }} />
       {children}
     </div>
   );
 }
 
 const mmss2 = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-// Places, zones, times and numbers the signing states differently. Never part of the alarm: the reader misreads them.
+// Places, zones, times and numbers the signing states differently. A big said / signed pair, so it cannot be missed.
+// Red only when a second, separate reading of the same signing gives the same wrong value.
 export function DetailNotes({ ticks }: { ticks: Tick[] }) {
-  const seen = new Map<string, { said: string; signed: string; a: number; b: number }>();
-  for (const t of ticks) for (const d of t.details || []) { const k = (d.said + "|" + d.signed).toLowerCase(); if (!seen.has(k)) seen.set(k, { ...d, a: t.a, b: t.b }); }
-  const items = [...seen.values()].slice(-3);
+  const seen = new Map<string, Detail & { a: number; b: number }>();
+  for (const t of ticks) if ((t.score ?? 0) >= 45) for (const d of t.details || []) { const k = (d.said + "|" + d.signed).toLowerCase(); seen.set(k, { ...d, a: d.a ?? t.a, b: d.b ?? t.b }); }
+  const items = [...seen.values()].filter((d) => d.look !== "cleared").sort((x, y) => Number(y.look === "confirmed") - Number(x.look === "confirmed")).slice(0, 2);
   if (!items.length) return null;
-  return (
-    <div className="rounded-2xl border-2 border-warn bg-white p-5">
-      <div className="text-lg font-bold text-warn">Check these details</div>
-      <ul className="mt-2 space-y-1.5 text-base">{items.map((d) => <li key={d.said + d.signed}>Said <b>“{d.said}”</b>, signed <b>“{d.signed}”</b> <span className="font-mono text-sm text-mute">{mmss2(d.a)}-{mmss2(d.b)}</span></li>)}</ul>
-      <p className="mt-2 text-[15px] text-[#555]">The sign reader often misreads numbers and names, so these never turn the meter red on their own. A fluent signer should check them.</p>
-    </div>
-  );
+  return <>{items.map((d) => {
+    const red = d.look === "confirmed";
+    return (
+      <div key={d.said + d.signed} role={red ? "alert" : undefined} className={"overflow-hidden rounded-2xl border-[3px] bg-white " + (red ? "border-bad" : "border-warn")}>
+        <div className={"flex items-center justify-between gap-3 px-5 py-2.5 font-bold text-white " + (red ? "bg-bad" : "bg-warn")}>
+          <span className="text-lg">{red ? "≠ Wrong detail" : "! Checking a detail"}</span><span className="font-mono text-sm font-normal">{mmss2(d.a)}-{mmss2(d.b)}</span>
+        </div>
+        <div className="grid grid-cols-2 divide-x-2 divide-line">
+          <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The official said</div><div className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{d.said}</div></div>
+          <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The interpreter signed</div><div className={"mt-1 text-2xl font-bold leading-tight sm:text-3xl " + (red ? "text-bad" : "text-warn")}>{d.signed}</div></div>
+        </div>
+        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read the same 10 seconds separately and both got this. Trust the official's words, not the signing." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
+      </div>);
+  })}</>;
 }

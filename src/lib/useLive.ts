@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SignSpeakCall, startSession } from "./realtime";
-import { Line, RULE, SignedLog, Tick, saidIn, scoreWindow, signedIn, stateOf } from "./meter";
+import { Detail, Line, RULE, SignedLog, Tick, lookAgain, saidIn, sameDetail, scoreWindow, signedIn, stateOf, windowOf } from "./meter";
 
 export type LiveStatus = "off" | "connecting" | "waiting" | "live" | "ended" | "error";
 
@@ -21,6 +21,38 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   const evlog = useRef<any[]>([]);
   const pending = useRef<{ a: number; b: number }[]>([]);
   const stoppedAt = useRef(0);
+  // the last few 10 s windows as small video clips, kept in memory only, for a second look at a wrong detail
+  const clips = useRef<Map<number, Promise<Blob>>>(new Map());
+  const rec = useRef<{ a: number; r: MediaRecorder } | null>(null);
+  const looked = useRef<Detail[]>([]);
+  const track = useRef<MediaStreamTrack | null>(null);
+  function recordWindow(a: number) {
+    if (rec.current && rec.current.r.state !== "inactive") rec.current.r.stop();
+    rec.current = null;
+    if (!track.current || typeof MediaRecorder === "undefined") return;
+    try {
+      const type = ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
+      const r = new MediaRecorder(new MediaStream([track.current]), { mimeType: type, videoBitsPerSecond: 1_500_000 });
+      const parts: Blob[] = [];
+      clips.current.set(a, new Promise((res) => { r.ondataavailable = (e) => parts.push(e.data); r.onstop = () => res(new Blob(parts, { type: (type || "video/webm").split(";")[0] })); }));
+      for (const k of [...clips.current.keys()].sort((x, y) => x - y).slice(0, -6)) clips.current.delete(k);
+      r.start(); rec.current = { a, r };
+    } catch { rec.current = null; }
+  }
+  // every new difference gets one second look; the answer is written into all checks that list it
+  async function secondLooks(said: string, details: Detail[], blk: { start: number; text: string }[]) {
+    for (const d of details) {
+      const seen = looked.current.find((x) => sameDetail(x, d));
+      if (seen) continue;
+      const w = blk[windowOf(d, blk.map((x) => x.text))];
+      const mine: Detail = { ...d, look: "pending", a: w.start, b: w.start + RULE.window };
+      looked.current.push(mine); mark();
+      const clip = await clips.current.get(w.start);
+      const r = clip && clip.size > 2000 ? await lookAgain(said, d, clip) : null;
+      mine.look = !r ? "failed" : r.confirmed ? "confirmed" : "cleared"; mine.reading = r?.reading; mark();
+    }
+  }
+  const mark = () => setTicks((ks) => ks.map((k) => ({ ...k, details: (k.details || []).map((d) => ({ ...d, ...(looked.current.find((x) => sameDetail(x, d)) || {}) })) })));
   const stopAt = useRef<number>(0);
   const clockRef = useRef(opts.clock); clockRef.current = opts.clock;
   const scriptRef = useRef(opts.script); scriptRef.current = opts.script;
@@ -29,13 +61,14 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
 
   const stop = useCallback(async () => {
     clearInterval(timer.current);
+    if (rec.current && rec.current.r.state !== "inactive") rec.current.r.stop();
     const c = call.current; call.current = null;
     if (c) { c.send({ type: "slr.stop" }); setTimeout(() => c.close(), 2500); }
     setStatus((s) => (s === "error" ? s : "ended"));
   }, []);
 
   const start = useCallback(async (video: MediaStreamTrack, audio?: MediaStreamTrack | null, onAdmitted?: () => void) => {
-    evlog.current = []; pending.current = []; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
+    evlog.current = []; pending.current = []; clips.current = new Map(); looked.current = []; track.current = video; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
     setStatus("connecting");
     try {
       const info = await startSession(!!audio);
@@ -44,7 +77,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
         evlog.current.push({ type: e.type, at: clockRef.current(), text: e.text, state: e.state, segments: e.segments });
         if (e.type === "session.waiting") setStatus("waiting");
         if (e.type === "session.admitted") {
-          setStatus("live"); c.send({ type: "slr.start" }); asrT0.current = clockRef.current(); log.current.t0 = clockRef.current(); nextWin.current = Math.floor(clockRef.current() / RULE.window) * RULE.window;
+          setStatus("live"); c.send({ type: "slr.start" }); asrT0.current = clockRef.current(); log.current.t0 = clockRef.current(); nextWin.current = Math.floor(clockRef.current() / RULE.window) * RULE.window; recordWindow(nextWin.current);
           stopAt.current = performance.now() + (info.max_seconds || 180) * 1000;
           onAdmitted?.();
         }
@@ -66,7 +99,11 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
               const said = saidIn(saidLines(), a, b);
               const signed = blk.map((s) => s.text).join(" ").trim();
               const winSigned = blk.map((s) => s.text);
-              scoreWindow(said, signed).then((r) => setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b)));
+              scoreWindow(said, signed).then((r) => {
+                setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b));
+                // a wrong value only matters when the signing is otherwise on the message
+                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(said, r.details, blk); else mark();
+              });
             }
           }
         }
@@ -92,7 +129,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
         if (t < b) return;
         // close this window's utterance and open the next one at once
         nextWin.current = b;
-        pending.current.push({ a, b });
+        pending.current.push({ a, b }); recordWindow(b);
         stoppedAt.current = performance.now();
         c.send({ type: "slr.stop" });
       }, 100);
@@ -103,7 +140,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
 
   useEffect(() => () => { clearInterval(timer.current); call.current?.close(); }, []);
   const st0 = stateOf(ticks);
-  return { status, error, ticks, state: st0 === "idle" && (status === "live" || status === "waiting" || status === "connecting") ? "listening" as const : st0, signedNow, saidNow, start, stop, segments: () => log.current.list(), events: () => evlog.current };
+  return { status, error, ticks, state: st0 === "idle" && (status === "live" || status === "waiting" || status === "connecting") ? "listening" as const : st0, signedNow, saidNow, start, stop, segments: () => log.current.list(), said: () => saidLines(), events: () => evlog.current };
 }
 
 // Crops a region of a playing <video> into a 640x480 track for IRIS.

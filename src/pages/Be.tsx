@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLive } from "../lib/useLive";
 import type { Line } from "../lib/meter";
 import { BORDER, Shell, StatePill, Strip, isRed, DetailNotes } from "../ui";
-import { Report } from "./Report";
+import { RealMessage } from "./RealMessage";
+import { firstRed } from "../lib/flag";
 
 type Brief = { title: string; where: string; audio: string; lines: Line[]; length: number; credit: string };
 
@@ -35,7 +36,7 @@ export default function Be() {
 
   const said = brief ? brief.lines.filter((l) => l.start <= t).slice(-1).map((l) => l.text).join(" ") : "";
   const next = brief ? brief.lines.find((l) => l.start > t) : null;
-  const flagged = [...live.ticks].reverse().find((k) => k.said && ((k.score ?? 0) < 15 || k.contradiction));
+  const first = firstRed(live.ticks);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
 
   return (
@@ -78,7 +79,7 @@ export default function Be() {
             </div>
             <p className="mt-2 text-xl leading-snug sm:text-2xl">{live.signedNow || "…"}</p>
           </div>
-          {flagged && isRed(live.state) && <Report tick={flagged} where={brief?.where || "advisory"} />}
+          {first && <RealMessage state={first.state} tick={first.tick} />}
           <DetailNotes ticks={live.ticks} />
           {brief && <p className="text-[15px] text-[#555]">{brief.credit}</p>}
         </div>

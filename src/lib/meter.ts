@@ -5,8 +5,9 @@
 export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
 export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[]; contradiction?: boolean; details?: Detail[] };
-export type Detail = { said: string; signed: string };
-export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign" | "reversal";
+// look: what the second reading of the same 10 s said about this difference (see /api/second-look)
+export type Detail = { said: string; signed: string; look?: "pending" | "confirmed" | "cleared" | "failed"; reading?: string; a?: number; b?: number };
+export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign" | "reversal" | "detail";
 
 export const RULE = {
   window: 10,           // seconds per window (one utterance for IRIS 5)
@@ -35,6 +36,8 @@ export function stateOf(ticks: Tick[]): State {
   const two = spoken.slice(-2);
   if (two.length === 2 && two.every((k) => (k.score ?? 100) < RULE.alarmBelow)) return "alarm";
   if (two.length === 2 && two.every((k) => k.contradiction)) return "reversal";
+  // a wrong place, time or number that two separate readings of the signing agree on
+  if ((last.details || []).some((d) => d.look === "confirmed")) return "detail";
   return (last.score ?? 0) >= RULE.okAt ? "ok" : "unclear";
 }
 
@@ -58,6 +61,22 @@ export class SignedLog {
     }
   }
   list(): Signed[] { return [...this.segs.values()].sort((a, b) => a.start - b.start); }
+}
+
+// The 10 s window whose reading holds the wrong value: the one sharing most words with it.
+export function windowOf(detail: Detail, winSigned: string[]) {
+  const w = (s: string) => new Set((s.toLowerCase().match(/[a-z0-9]+/g) || []));
+  const want = [...w(detail.signed)]; let best = winSigned.length - 1, top = -1;
+  winSigned.forEach((s, i) => { const have = w(s); const n = want.filter((x) => have.has(x)).length; if (n >= top) { top = n; best = i; } });
+  return best;
+}
+export const sameDetail = (a: Detail, b: Detail) => a.said.toLowerCase() === b.said.toLowerCase() && a.signed.toLowerCase() === b.signed.toLowerCase();
+export async function lookAgain(said: string, d: Detail, clip: Blob): Promise<{ confirmed: boolean; reading: string } | null> {
+  try {
+    const f = new FormData(); f.set("said", said); f.set("item_said", d.said); f.set("item_signed", d.signed); f.set("clip", clip, "window.webm");
+    const r = await fetch("/api/second-look", { method: "POST", body: f });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
 }
 
 export async function scoreWindow(said: string, signed: string): Promise<{ score: number | null; reason: string; contradiction?: boolean; details?: Detail[] }> {
