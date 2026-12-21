@@ -5,7 +5,7 @@ import { stateOf } from "./lib/meter";
 export const STATE_TEXT: Record<State, { label: string; icon: string; tone: string }> = {
   idle: { label: "Not started", icon: "○", tone: "bg-white text-ink" },
   listening: { label: "Reading the first 30 s", icon: "…", tone: "bg-white text-ink" },
-  ok: { label: "Conveying", icon: "✓", tone: "bg-ok text-white" },
+  ok: { label: "No problem found", icon: "✓", tone: "bg-ok text-white" },
   unclear: { label: "Checking", icon: "!", tone: "bg-warn text-white" },
   alarm: { label: "Not conveying", icon: "✕", tone: "bg-bad text-white" },
   nosign: { label: "No signing", icon: "✕", tone: "bg-bad text-white" },
@@ -37,7 +37,7 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
       })}
     </div>
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
-      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ Conveying</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ No problem found</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ says the opposite</span>
       <span>each mark = 10 s; each check reads the last 30 s</span>
