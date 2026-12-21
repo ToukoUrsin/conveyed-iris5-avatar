@@ -26,16 +26,17 @@ async def one(ctx, job, out):
                 await asyncio.sleep(12); last = await pg.evaluate("JSON.parse(JSON.stringify(window.__CHECK))")
                 if last["state"] != c["state"]: states.append(["after the end", last["state"]])
                 break
+        if job.get("film"): await pg.screenshot(path=os.path.join(out, "film", f"{len(os.listdir(os.path.join(out, 'film'))):05d}_{time.time() - t0:07.2f}.jpg"), type="jpeg", quality=92); continue
         await asyncio.sleep(0.5)
     if job.get("shot"): await pg.screenshot(path=os.path.join(out, job["id"] + ".png"), full_page=True)
     json.dump({**job, "duration": dur, "recorded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "states": states, "final": last}, open(os.path.join(out, job["id"] + ".json"), "w"), indent=1)
     print(job["id"], states, "ticks", len(last["ticks"]), [t["score"] for t in last["ticks"]], [[(d["said"], d["signed"], d.get("look")) for d in t.get("details") or []] for t in last["ticks"]], last.get("error"), flush=True)
     await pg.close()
 async def main():
-    jobs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    jobs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(os.path.join(out, "film"), exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
-        ctx = await b.new_context(viewport={"width": 1440, "height": 900})
+        ctx = await b.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1.5)
         for i in range(0, len(jobs), 2): await asyncio.gather(*[one(ctx, j, out) for j in jobs[i:i + 2]])
         await b.close()
 asyncio.run(main())

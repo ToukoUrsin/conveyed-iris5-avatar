@@ -17,6 +17,8 @@ export function swapped(said: string, signed: string): { said: string[]; signed:
   const a = values(said), b = values(signed), x = minus(a, b), y = minus(b, a);
   return x.length && y.length ? { said: x, signed: y } : null;
 }
+/** If the official says the "wrong" value too, in the same stretch, the two lists were only lined up wrongly. */
+export const saidToo = (speech: string, said: string, signed: string) => { const s = swapped(said, signed), v = values(speech); return !!s && s.signed.every((x) => v.has(x)); };
 /** Does a second, separate reading of the same signing agree with the wrong value and not contain the official's? */
 export function secondVerdict(reading: string, said: string, signed: string): "confirmed" | "cleared" | "unsure" {
   const s = swapped(said, signed); if (!s) return "cleared";

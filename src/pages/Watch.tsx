@@ -20,7 +20,7 @@ export default function Watch() {
     let raf = 0; const loop = () => { setT(v.current?.currentTime || 0); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [run]);
-  const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t) : []), [run, t]);
+  const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t).map((k) => ({ ...k, details: (k.details || []).map((d) => (d.look && (d.at ?? 0) > t ? { ...d, look: "pending" as const } : d)) })) : []), [run, t]);
   const st0 = stateOf(ticks);
   const state = st0 === "idle" && t > 0.5 ? "listening" : st0;
   // the first red stays on screen, so a viewer who looks away still gets the message

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { swapped } from "./values";
+import { saidToo, swapped } from "./values";
 import { SignSpeakCall, startSession } from "./realtime";
 import { Detail, Line, RULE, SignedLog, Tick, lookAgain, saidIn, sameDetail, scoreWindow, signedIn, stateOf, windowOf } from "./meter";
 
@@ -41,9 +41,9 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
     } catch { rec.current = null; }
   }
   // every new difference gets one second look; the answer is written into all checks that list it
-  async function secondLooks(details: Detail[], blk: { start: number; text: string }[]) {
+  async function secondLooks(said: string, details: Detail[], blk: { start: number; text: string }[]) {
     for (const d of details) {
-      if (!swapped(d.said, d.signed)) continue;   // only a swapped number, time, date or zone is worth a second look
+      if (!swapped(d.said, d.signed) || saidToo(said, d.said, d.signed)) continue;   // only a swapped number, time, date or zone is worth a second look
       const seen = looked.current.find((x) => sameDetail(x, d));
       if (seen) continue;
       const w = blk[windowOf(d, blk.map((x) => x.text))];
@@ -51,7 +51,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
       looked.current.push(mine); mark();
       const clip = await clips.current.get(w.start);
       const r = clip && clip.size > 2000 ? await lookAgain(d, clip) : null;
-      mine.look = r?.verdict || "unsure"; mine.reading = r?.reading; mark();
+      mine.look = r?.verdict || "unsure"; mine.reading = r?.reading; mine.at = clockRef.current(); mark();
     }
   }
   const mark = () => setTicks((ks) => ks.map((k) => ({ ...k, details: (k.details || []).map((d) => ({ ...d, ...(looked.current.find((x) => sameDetail(x, d)) || {}) })) })));
@@ -104,7 +104,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
               scoreWindow(said, signed).then((r) => {
                 setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b));
                 // a wrong value only matters when the signing is otherwise on the message
-                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(r.details, blk); else mark();
+                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(said, r.details, blk); else mark();
               });
             }
           }

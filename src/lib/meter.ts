@@ -6,7 +6,7 @@ export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
 export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[]; contradiction?: boolean; details?: Detail[] };
 // look: what the second reading of the same 10 s said about this difference (see /api/second-look)
-export type Detail = { said: string; signed: string; look?: "pending" | "confirmed" | "cleared" | "unsure"; reading?: string; a?: number; b?: number };
+export type Detail = { said: string; signed: string; look?: "pending" | "confirmed" | "cleared" | "unsure"; reading?: string; a?: number; b?: number; at?: number };
 export type State = "idle" | "listening" | "ok" | "unclear" | "alarm" | "nosign" | "reversal" | "detail";
 
 export const RULE = {
