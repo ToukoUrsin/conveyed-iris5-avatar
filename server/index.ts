@@ -18,6 +18,9 @@ let day = new Date().toISOString().slice(0, 10);
 let sessionsToday = 0;
 const ipLog = new Map<string, number[]>();
 const scoreCache = new Map<string, any>();
+// /api/score calls a paid LLM: cap it per visitor (a live check needs about 6 calls a minute)
+const SCORE_PER_MIN = Number(process.env.SCORE_PER_MIN || 20);
+const scoreLog = new Map<string, number[]>();
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -144,6 +147,11 @@ Bun.serve({
       if (url.pathname === "/api/session" && req.method === "POST") return await mintSecret(req);
       if (url.pathname === "/api/score" && req.method === "POST") {
         const b: any = await readJson(req);
+        if ((b.said !== undefined && typeof b.said !== "string") || (b.signed !== undefined && typeof b.signed !== "string")) return json({ error: "said and signed must be strings" }, 400);
+        const ip = clientIp(req), now = Date.now();
+        const hits = (scoreLog.get(ip) || []).filter((t) => now - t < 60_000);
+        if (hits.length >= SCORE_PER_MIN) return json({ error: "Too many scoring calls from this address; try again in a minute." }, 429);
+        hits.push(now); scoreLog.set(ip, hits);
         const said = String(b.said || ""), signed = String(b.signed || "");
         const [s, d] = await Promise.all([score(said, signed), b.details === false ? Promise.resolve([]) : details(said, signed)]);
         return json({ ...s, details: d });

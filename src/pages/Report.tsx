@@ -20,7 +20,7 @@ export function Report({ tick, where }: { tick: Tick; where: string }) {
     <div className="rounded-2xl border-2 border-bad bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xl font-bold text-bad">{tick.contradiction ? "The signing may say the opposite" : "Report"} · {mmss(tick.a)}-{mmss(tick.b)}</div>
-        <button onClick={() => { navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-full bg-bad px-4 py-2 text-sm font-semibold text-white">{copied ? "Copied" : "Copy report"}</button>
+        <div className="flex gap-2"><a href={"mailto:?subject=" + encodeURIComponent("Interpreter check: " + where) + "&body=" + encodeURIComponent(text)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-bad ring-2 ring-bad">Email it</a><button onClick={() => { navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-full bg-bad px-4 py-2 text-sm font-semibold text-white">{copied ? "Copied" : "Copy report"}</button></div>
       </div>
       <dl className="mt-3 space-y-2 text-base">
         <div><dt className="inline font-semibold">Said: </dt><dd className="inline">{lastSentence(tick.said)}</dd></div>

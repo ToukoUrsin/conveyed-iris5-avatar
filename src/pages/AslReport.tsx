@@ -51,6 +51,7 @@ export function AslReport({ evidence }: { evidence: string }) {
       <textarea id="aslrep" value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line bg-white p-3 text-base" placeholder={phase === "signing" ? "…" : "Or type here"} />
       <div className="mt-2 flex flex-wrap gap-2">
         <button onClick={() => { navigator.clipboard?.writeText(full); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-full bg-bad px-4 py-2 text-sm font-semibold text-white">{copied ? "Copied" : "Copy full report"}</button>
+        <a href={"mailto:?subject=" + encodeURIComponent("Interpreter report") + "&body=" + encodeURIComponent(full)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm">Email it</a>
         {"share" in navigator && <button onClick={() => (navigator as any).share({ title: "Interpreter report", text: full }).catch(() => {})} className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm">Share</button>}
       </div>
     </div>
