@@ -39,6 +39,10 @@ export default function Check() {
   function useFile(f: File) {
     setErr(""); const el = v.current!; el.srcObject = null; el.src = URL.createObjectURL(f); el.muted = false; setSrc("file");
   }
+  // two recorded briefings to try the live check on, when there is nothing on TV
+  function useSample(id: string, b: Box) {
+    setErr(""); stream.current?.getTracks().forEach((x) => x.stop()); const el = v.current!; el.srcObject = null; el.src = "/media/briefings/" + id + ".mp4"; el.muted = false; setBox(b); setSrc("file");
+  }
   async function start() {
     const el = v.current!; setErr("");
     crop.current = cropTrack(el, () => boxRef.current);
@@ -74,6 +78,7 @@ export default function Check() {
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
       </div>
+// a line about videos and results that are no longer used was taken out
       <div ref={wrap} className="relative touch-none select-none overflow-hidden rounded-3xl bg-black shadow-lg"
         onPointerDown={(e) => { if (src === "none" || running) return; drag.current = pos(e); }}
         onPointerMove={(e) => { if (!drag.current) return; const p = pos(e), a = drag.current; setBox({ x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.max(0.05, Math.abs(p.x - a.x)), h: Math.max(0.05, Math.abs(p.y - a.y)) }); }}

@@ -26,13 +26,15 @@ export default function Watch() {
   // the first red stays on screen, so a viewer who looks away still gets the message
   const first = useMemo(() => firstRed(ticks), [ticks]);
   const pick = (k: number) => { setI(k); setEnded(false); setT(0); };
+  const redAt = useMemo(() => { if (!run) return 0; const all = [...run.ticks.map((k) => k.at ?? k.t), ...run.ticks.flatMap((k) => (k.details || []).map((d) => d.at || 0))].filter(Boolean).sort((a, b) => a - b);
+    return all.find((x) => firstRed(run.ticks.filter((k) => (k.at ?? k.t) <= x).map((k) => ({ ...k, details: (k.details || []).map((d) => (d.look && (d.at ?? 0) > x ? { ...d, look: "pending" as const } : d)) })))) || 0; }, [run]);
   const replay = () => { const el = v.current; if (el) { el.currentTime = 0; el.play(); setEnded(false); } };
 
   return (
     <Shell active="/">
       <section className="grid items-end gap-6 pt-2 pb-7 sm:pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
-          <h1 className="text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl">When the interpreter is wrong, get the real message.</h1>
+          <h1 className="text-[40px] font-bold leading-[1.02] tracking-tight sm:text-[54px]">When the interpreter is wrong, get the real message.</h1>
           <p className="mt-4 max-w-[60ch] text-lg text-[#4b4f55]">For Deaf viewers of emergency briefings. Conveyed reads the interpreter with Sign-Speak IRIS 5, hears the official, and tells you in under a minute when the two do not match. Then it shows you what was really said, in English and ASL.</p>
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="mt-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide the ASL" : "This page in ASL"}</button>
           {asl && <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="mt-3 block w-full max-w-sm rounded-2xl" aria-label="This page in ASL, by Sign-Speak's avatar" />}
@@ -57,7 +59,8 @@ export default function Watch() {
             <div className="mt-3"><Strip ticks={ticks} length={run.length} /></div>
             <div className="mt-3 flex items-start justify-between gap-4 text-[15px] leading-snug text-[#4b4f55]">
               <p>{run.about}</p>
-              <button onClick={() => setMuted(!muted)} className="shrink-0 rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button>
+              <span className="flex shrink-0 gap-2">{redAt > 0 && t < redAt - 3 && <button onClick={() => { const el = v.current; if (el) { el.currentTime = redAt - 2; el.play(); setEnded(false); } }} className="rounded-full bg-bad px-3 py-1 font-semibold text-white">Skip to the alarm</button>}
+              <button onClick={() => setMuted(!muted)} className="shrink-0 rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button></span>
             </div>
           </div>
           <div className="space-y-4">
@@ -67,7 +70,7 @@ export default function Watch() {
               <div className="text-sm font-semibold text-mute">The official is saying</div>
               <p className="mt-1 text-xl leading-snug">{lastLines(run.said, t, 1) || "…"}</p>
               <div className="mt-4 border-t-2 border-line pt-4 text-sm font-semibold text-mute">The interpreter is signing, read by IRIS 5</div>
-              <p className="mt-1 text-xl leading-snug" style={{ color: isRed(state) ? BORDER[state] : undefined }}>{lastSigned(run.signed, t, 1) || "…"}</p>
+              <p className="mt-1 text-xl leading-snug" style={{ color: isRed(state) && state !== "detail" ? BORDER[state] : undefined }}>{lastSigned(run.signed, t, 1) || "…"}</p>
             </div>
             {first && <Report tick={first.tick} state={first.state} where={run.where} real={run.clip?.text} />}
             <p className="text-sm text-mute">{run.credit} {run.recorded}</p>

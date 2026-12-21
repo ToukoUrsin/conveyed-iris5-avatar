@@ -28,10 +28,10 @@ export function RealMessage({ state, tick, clip }: { state: State; tick: Tick; c
   return (
     <section role="alert" className="overflow-hidden rounded-3xl bg-bad text-white shadow-lg">
       <p className="px-5 pt-4 text-lg font-semibold sm:px-6">{TITLE[state] || TITLE.alarm}</p>
-      <div className={"grid gap-4 p-5 pt-3 sm:p-6 sm:pt-3 " + (url ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)]" : "")}>
+      <div className={"grid items-start gap-4 p-5 pt-3 sm:p-6 sm:pt-3 " + (url ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)]" : "")}>
         <div>
           <h2 className="text-base font-semibold text-white/85">What was really said</h2>
-          <p className="mt-1 text-2xl font-bold leading-tight sm:text-[28px]">{text}</p>
+          <p className={"mt-1 font-bold leading-tight " + (text.length > 110 ? "text-xl sm:text-[21px]" : "text-2xl sm:text-[28px]")}>{text}</p>
           {!url && <button onClick={sign} disabled={busy} className="mt-4 rounded-full bg-white px-5 py-2.5 text-base font-semibold text-bad disabled:opacity-70">{busy ? "Signing it, about 15 seconds" : "Show it in ASL"}</button>}
           {err && <p className="mt-2 text-base">{err}</p>}
         </div>

@@ -17,7 +17,7 @@ export const STATE_TEXT: Record<State, { label: string; icon: string; tone: stri
 export function StatePill({ state, big = false, idleLabel }: { state: State; big?: boolean; idleLabel?: string }) {
   const s = STATE_TEXT[state];
   return (
-    <div role="status" aria-live="polite" className={"inline-flex items-center gap-2 rounded-full font-semibold shadow-sm " + s.tone + (big ? " px-4 py-2 text-lg" : " px-3 py-1.5 text-sm")}>
+    <div role="status" aria-live="polite" className={"inline-flex items-center gap-2 rounded-full font-semibold shadow-sm " + s.tone + (big ? " px-3 py-1.5 text-sm sm:px-4 sm:py-2 sm:text-lg" : " px-3 py-1.5 text-sm")}>
       <span aria-hidden className="font-mono">{s.icon}</span>
       <span>{state === "idle" && idleLabel ? idleLabel : s.label}</span>
     </div>
@@ -106,8 +106,8 @@ const mmss2 = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60
 // Red only when a second, separate reading of the same signing gives the same wrong value.
 export function DetailNotes({ ticks }: { ticks: Tick[] }) {
   const seen = new Map<string, Detail & { a: number; b: number }>();
-  for (const t of ticks) if ((t.score ?? 0) >= 45) for (const d of t.details || []) { if (saidToo(t.said, d.said, d.signed)) continue; const k = (d.said + "|" + d.signed).toLowerCase(); seen.set(k, { ...d, a: d.a ?? t.a, b: d.b ?? t.b }); }
-  const items = [...seen.values()].filter((d) => d.look !== "cleared" && swapped(d.said, d.signed)).sort((x, y) => Number(y.look === "confirmed") - Number(x.look === "confirmed")).slice(0, 2);
+  for (const t of ticks) if ((t.score ?? 0) >= 45) for (const d of t.details || []) { if (saidToo(t.said, d.said, d.signed)) continue; const s = swapped(d.said, d.signed); if (!s) continue; const k = s.said.join() + "|" + s.signed.join(), old = seen.get(k); if (old?.look !== "confirmed") seen.set(k, { ...d, a: d.a ?? t.a, b: d.b ?? t.b }); }
+  const items = [...seen.values()].filter((d) => d.look !== "cleared").sort((x, y) => Number(y.look === "confirmed") - Number(x.look === "confirmed")).slice(0, 2);
   if (!items.length) return null;
   return <>{items.map((d) => {
     const red = d.look === "confirmed";
