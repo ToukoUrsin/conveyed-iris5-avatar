@@ -1,0 +1,212 @@
+{
+ "id": "irma",
+ "video": "v/irma.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "shot": 1,
+ "duration": 74,
+ "recorded": "2026-12-21T22:50:24Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   37.7,
+   "unclear"
+  ],
+  [
+   48.3,
+   "alarm"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 37.44497,
+    "a": 0,
+    "b": 30,
+    "score": 0,
+    "reason": "The reading is unrelated and does not clearly state an opposite instruction or safety fact.",
+    "contradiction": false,
+    "details": [],
+    "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+    "signed": "Rima is waiting for him. We need bears and raindrops. Lower the flames, and clean up the flooding.",
+    "winSigned": [
+     "Rima is waiting for him.",
+     "We need bears and raindrops.",
+     "Lower the flames, and clean up the flooding."
+    ]
+   },
+   {
+    "t": 40,
+    "at": 47.99994,
+    "a": 10,
+    "b": 40,
+    "score": 0,
+    "reason": "The reading is unrelated and does not clearly state an opposite instruction or safety fact.",
+    "contradiction": false,
+    "details": [],
+    "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+    "signed": "We need bears and raindrops. Lower the flames, and clean up the flooding. Thank you for watching this video.",
+    "winSigned": [
+     "We need bears and raindrops.",
+     "Lower the flames, and clean up the flooding.",
+     "Thank you for watching this video."
+    ]
+   },
+   {
+    "t": 50,
+    "at": 55.015934,
+    "a": 20,
+    "b": 50,
+    "score": 0,
+    "reason": "The reading appears unrelated; no clear opposite instruction or safety fact is stated.",
+    "contradiction": false,
+    "details": [],
+    "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+    "signed": "Lower the flames, and clean up the flooding. Thank you for watching this video. Lower",
+    "winSigned": [
+     "Lower the flames, and clean up the flooding.",
+     "Thank you for watching this video.",
+     "Lower"
+    ]
+   },
+   {
+    "t": 60,
+    "at": 69.365542,
+    "a": 30,
+    "b": 60,
+    "score": 0,
+    "reason": "The reading is unrelated and does not clearly contradict any safety instruction.",
+    "contradiction": false,
+    "details": [],
+    "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+    "signed": "Thank you for watching this video. Lower The flood is clean.",
+    "winSigned": [
+     "Thank you for watching this video.",
+     "Lower",
+     "The flood is clean."
+    ]
+   },
+   {
+    "t": 70,
+    "at": 74,
+    "a": 40,
+    "b": 70,
+    "score": 0,
+    "reason": "The reading is unrelated and does not clearly state an opposite instruction or safety fact.",
+    "contradiction": false,
+    "details": [],
+    "said": "Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion. Maximum sustained winds are near 120 mph.",
+    "signed": "Lower The flood is clean. It's snowing heavily and flooding.",
+    "winSigned": [
+     "Lower",
+     "The flood is clean.",
+     "It's snowing heavily and flooding."
+    ]
+   }
+  ],
+  "state": "alarm",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "Rima is waiting for him.",
+    "final": true,
+    "seen": 12.40327
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "We need bears and raindrops.",
+    "final": true,
+    "seen": 24.275408
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "Lower the flames, and clean up the flooding.",
+    "final": true,
+    "seen": 36.349557
+   },
+   {
+    "start": 30,
+    "end": 40,
+    "text": "Thank you for watching this video.",
+    "final": true,
+    "seen": 47.00661
+   },
+   {
+    "start": 40,
+    "end": 50,
+    "text": "Lower",
+    "final": true,
+    "seen": 53.801257
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "text": "The flood is clean.",
+    "final": true,
+    "seen": 68.285354
+   },
+   {
+    "start": 60,
+    "end": 70,
+    "text": "It's snowing heavily and flooding.",
+    "final": true,
+    "seen": 74
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.6,
+    "text": "This is a life-threatening situation."
+   },
+   {
+    "start": 9.12,
+    "end": 12.12,
+    "text": "A storm surge warning is in effect for the Florida Keys and Tampa Bay."
+   },
+   {
+    "start": 19.5,
+    "end": 21.6,
+    "text": "Rising water will move inland from the coastline."
+   },
+   {
+    "start": 27.36,
+    "end": 30.96,
+    "text": "Persons in these areas should take all necessary actions to protect life and property."
+   },
+   {
+    "start": 37.68,
+    "end": 40.92,
+    "text": "Promptly follow evacuation and other instructions from local officials."
+   },
+   {
+    "start": 46.02,
+    "end": 48.96,
+    "text": "Hurricane conditions are expected somewhere within the warning area."
+   },
+   {
+    "start": 54.24,
+    "end": 57,
+    "text": "Preparations to protect life and property should be rushed to completion."
+   },
+   {
+    "start": 63.48,
+    "end": 66.24,
+    "text": "Maximum sustained winds are near 120 mph."
+   }
+  ]
+ }
+}

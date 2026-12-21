@@ -1,0 +1,236 @@
+{
+ "id": "zone",
+ "video": "v/zone.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "shot": 1,
+ "duration": 62,
+ "recorded": "2026-12-21T22:50:11Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   36.5,
+   "ok"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 36.298261,
+    "a": 0,
+    "b": 30,
+    "score": 90,
+    "reason": "Same evacuation instructions and key points; no plainly opposite instruction or safety fact.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "the whole county",
+      "signed": "all counties",
+      "look": "cleared",
+      "a": 0,
+      "b": 10,
+      "reading": "This is an evacuation order for the entire county."
+     }
+    ],
+    "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+    "signed": "This evacuation order is for all counties. You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+    "winSigned": [
+     "This evacuation order is for all counties.",
+     "You must leave home by 6 p. m. tonight.",
+     "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials."
+    ]
+   },
+   {
+    "t": 40,
+    "at": 47.509246,
+    "a": 10,
+    "b": 40,
+    "score": 85,
+    "reason": "Same evacuation message; the differing zone label is an unreliable detail, not an opposite instruction.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "Zone A",
+      "signed": "Zone C",
+      "look": "unsure",
+      "a": 30,
+      "b": 40,
+      "reading": "I'll say it again: TNC must leave by 6 p.m."
+     }
+    ],
+    "said": "Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight.",
+    "signed": "You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m.",
+    "winSigned": [
+     "You must leave home by 6 p. m. tonight.",
+     "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+     "I will say it again: Zone C has to leave by 6 p. m."
+    ]
+   },
+   {
+    "t": 50,
+    "at": 54.662445,
+    "a": 20,
+    "b": 50,
+    "score": 85,
+    "reason": "Same shelter and evacuation message; differing zone and phone numbers are ignored.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "Zone A",
+      "signed": "Zone C",
+      "look": "unsure",
+      "a": 30,
+      "b": 40,
+      "reading": "I'll say it again: TNC must leave by 6 p.m."
+     },
+     {
+      "said": "311",
+      "signed": "211",
+      "look": "unsure",
+      "a": 40,
+      "b": 50,
+      "reading": "Last night, if you needed to ride the bus today,"
+     }
+    ],
+    "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now.",
+    "signed": "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now.",
+    "winSigned": [
+     "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+     "I will say it again: Zone C has to leave by 6 p. m.",
+     "If you need a ride, call 211 now."
+    ]
+   },
+   {
+    "t": 60,
+    "at": 62,
+    "a": 30,
+    "b": 60,
+    "score": 75,
+    "reason": "Same evacuation message and instructions; no clear opposite is stated.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "Zone A",
+      "signed": "Zone C",
+      "look": "unsure",
+      "a": 30,
+      "b": 40,
+      "reading": "I'll say it again: TNC must leave by 6 p.m."
+     },
+     {
+      "said": "311",
+      "signed": "211",
+      "look": "unsure",
+      "a": 40,
+      "b": 50,
+      "reading": "Last night, if you needed to ride the bus today,"
+     }
+    ],
+    "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+    "signed": "I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now. Do not walk or drive through floodwaters.",
+    "winSigned": [
+     "I will say it again: Zone C has to leave by 6 p. m.",
+     "If you need a ride, call 211 now.",
+     "Do not walk or drive through floodwaters."
+    ]
+   }
+  ],
+  "state": "ok",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "This evacuation order is for all counties.",
+    "final": true,
+    "seen": 11.981562
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "You must leave home by 6 p. m. tonight.",
+    "final": true,
+    "seen": 22.795352
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+    "final": true,
+    "seen": 35.233436
+   },
+   {
+    "start": 30,
+    "end": 40,
+    "text": "I will say it again: Zone C has to leave by 6 p. m.",
+    "final": true,
+    "seen": 46.535905
+   },
+   {
+    "start": 40,
+    "end": 50,
+    "text": "If you need a ride, call 211 now.",
+    "final": true,
+    "seen": 53.661471
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "text": "Do not walk or drive through floodwaters.",
+    "final": true,
+    "seen": 62
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.96,
+    "text": "This is an evacuation order for the whole county."
+   },
+   {
+    "start": 8.1,
+    "end": 10.56,
+    "text": "Everyone in Zone A must leave home by 6:00 PM tonight."
+   },
+   {
+    "start": 16.98,
+    "end": 18.84,
+    "text": "The shelter at Lincoln High School is open now."
+   },
+   {
+    "start": 24.96,
+    "end": 27.12,
+    "text": "Bring your medicine, water, and important papers."
+   },
+   {
+    "start": 32.94,
+    "end": 34.02,
+    "text": "I will say it again."
+   },
+   {
+    "start": 33.96,
+    "end": 36.24,
+    "text": "Zone A must leave by 6:00 PM tonight."
+   },
+   {
+    "start": 42.96,
+    "end": 45.24,
+    "text": "If you need a ride, call 311 now."
+   },
+   {
+    "start": 51.06,
+    "end": 52.8,
+    "text": "Do not walk or drive through floodwater."
+   }
+  ]
+ }
+}

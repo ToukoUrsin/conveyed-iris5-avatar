@@ -8,7 +8,7 @@ export const lastSentences = (s: string, max = 260) => {
 };
 const TITLE: Partial<Record<State, string>> = {
   alarm: "The signing is not the official's message.", nosign: "The official is talking and nobody is signing.",
-  reversal: "The signing says the opposite of the official.", detail: "One detail was signed wrong.",
+  reversal: "The signing says the opposite of the official.", detail: "One detail does not match what the official said.",
 };
 
 // For the Deaf viewer: what the official really said, in English and in ASL, the moment the interpreter cannot be trusted.

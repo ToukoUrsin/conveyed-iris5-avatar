@@ -2,6 +2,7 @@
 // Secrets live only in Fly secrets: SIGN_SPEAK_API_KEY, LLM_API_KEY (OpenAI-compatible relay).
 import { join, extname } from "node:path";
 import { createHash } from "node:crypto";
+import { secondVerdict } from "../src/lib/values";
 
 const PORT = Number(process.env.PORT || 8080);
 const DIST = process.env.DIST || join(import.meta.dir, "..", "dist");
@@ -94,24 +95,8 @@ async function details(said: string, signed: string) {
   return out;
 }
 // Second look: the 10 s window that held the wrong detail is read again by IRIS 5 Gaze, on its own.
-// Then the scorer is asked which of the two values that second reading supports, in both orders (eval/prompt_second_look.txt).
-// Confirmed wrong only if it never supports the official's value and supports the wrong one.
+// Confirmed only if that reading holds the same wrong value and not the official's (src/lib/values.ts).
 const LOOK_MODEL = "iris.5.gaze";
-const PROMPT_LOOK = "Two automatic readers watched the same 10 seconds of a sign language interpreter at an emergency briefing. The first reader and the speaker disagree about one detail. The second reader worked on its own and did not see either value.\n\nSecond reader's text:\n\"\"\"{r}\"\"\"\n\nWhich value does the second reader's text support?\n1: \"{a}\"\n2: \"{b}\"\nFingerspelled names come out misspelled or run together into one odd word, so compare the letters (for example the odd word \"ROUTB\" or \"TOUTB\" supports \"Route B\" and not \"Route D\"). Answer 0 if the text supports neither, both, or leaves the detail out.\nReply with JSON only: {\"value\": 0, 1 or 2}";
-async function supports(reading: string, a: string, b: string): Promise<number> {
-  const r = await fetch(LLM_BASE + "/chat/completions", {
-    method: "POST", headers: { authorization: "Bearer " + LLM_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ model: LLM_MODEL, temperature: 0, messages: [{ role: "user", content: PROMPT_LOOK.replace("{r}", () => reading.slice(0, 1500)).replace("{a}", () => a).replace("{b}", () => b) }] }),
-  }).catch(() => null);
-  const t = r?.ok ? ((await r.json().catch(() => ({}))) as any).choices?.[0]?.message?.content || "" : "";
-  try { return Number(JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || "{}").value) || 0; } catch { return 0; }
-}
-export async function verdict(reading: string, said: string, signed: string): Promise<"confirmed" | "cleared" | "unsure"> {
-  if (!reading) return "unsure";
-  const [x, y] = await Promise.all([supports(reading, said, signed), supports(reading, signed, said)]);
-  const forSaid = Number(x === 1) + Number(y === 2), forSigned = Number(x === 2) + Number(y === 1);
-  return forSaid ? "cleared" : forSigned ? "confirmed" : "unsure";
-}
 async function secondLook(req: Request) {
   rollDay();
   if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
@@ -124,7 +109,7 @@ async function secondLook(req: Request) {
   const data = Buffer.from(await clip.arrayBuffer()).toString("base64");
   const j = await ssJob("/sign/translations", { model: LOOK_MODEL, input: { data, mime_type: (clip.type || "video/webm").split(";")[0] } }, 45_000);
   const reading = String(j.text || "").trim();
-  return json({ model: LOOK_MODEL, reading, verdict: await verdict(reading, first.said, first.signed) });
+  return json({ model: LOOK_MODEL, reading, verdict: secondVerdict(reading, first.said, first.signed) });
 }
 
 // The official's own words, signed by the Sign-Speak avatar.

@@ -1,0 +1,208 @@
+{
+ "id": "reversed",
+ "video": "v/reversed.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "shot": 1,
+ "duration": 74,
+ "recorded": "2026-12-21T22:52:10Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   37.8,
+   "unclear"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 37.53514,
+    "a": 0,
+    "b": 30,
+    "score": 30,
+    "reason": "It addresses danger, but plainly says this is not a dangerous situation.",
+    "contradiction": true,
+    "details": [],
+    "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+    "signed": "This is not a dangerous situation. Tampa Bay. This is the sign for \"public\" and this is the sign for \"private.\"",
+    "winSigned": [
+     "This is not a dangerous situation.",
+     "Tampa Bay.",
+     "This is the sign for \"public\" and this is the sign for \"private.\""
+    ]
+   },
+   {
+    "t": 40,
+    "at": 51.41556,
+    "a": 10,
+    "b": 40,
+    "score": 30,
+    "reason": "Mentions Tampa Bay and home, but conveys no clear warning or instructions.",
+    "contradiction": false,
+    "details": [],
+    "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+    "signed": "Tampa Bay. This is the sign for \"public\" and this is the sign for \"private.\" His home.",
+    "winSigned": [
+     "Tampa Bay.",
+     "This is the sign for \"public\" and this is the sign for \"private.\"",
+     "His home."
+    ]
+   },
+   {
+    "t": 50,
+    "at": 57.320354,
+    "a": 20,
+    "b": 50,
+    "score": 0,
+    "reason": "The reading appears unrelated; it gives no clear opposite safety instruction or fact.",
+    "contradiction": false,
+    "details": [],
+    "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+    "signed": "This is the sign for \"public\" and this is the sign for \"private.\" His home. There are plenty of speeches.",
+    "winSigned": [
+     "This is the sign for \"public\" and this is the sign for \"private.\"",
+     "His home.",
+     "There are plenty of speeches."
+    ]
+   },
+   {
+    "t": 60,
+    "at": 67.126783,
+    "a": 30,
+    "b": 60,
+    "score": 30,
+    "reason": "Some safety-preparation topic overlap, but no clear opposite instruction is stated.",
+    "contradiction": false,
+    "details": [],
+    "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+    "signed": "His home. There are plenty of speeches. There is no need to prepare.",
+    "winSigned": [
+     "His home.",
+     "There are plenty of speeches.",
+     "There is no need to prepare."
+    ]
+   },
+   {
+    "t": 70,
+    "at": 74,
+    "a": 40,
+    "b": 70,
+    "score": 30,
+    "reason": "Same general emergency-preparedness topic, but it plainly says no preparation is needed.",
+    "contradiction": true,
+    "details": [],
+    "said": "Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion. Maximum sustained winds are near 120 mph.",
+    "signed": "There are plenty of speeches. There is no need to prepare. The wind is calm.",
+    "winSigned": [
+     "There are plenty of speeches.",
+     "There is no need to prepare.",
+     "The wind is calm."
+    ]
+   }
+  ],
+  "state": "unclear",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "This is not a dangerous situation.",
+    "final": true,
+    "seen": 16.974199
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "Tampa Bay.",
+    "final": true,
+    "seen": 26.840076
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "This is the sign for \"public\" and this is the sign for \"private.\"",
+    "final": true,
+    "seen": 36.574624
+   },
+   {
+    "start": 30,
+    "end": 40,
+    "text": "His home.",
+    "final": true,
+    "seen": 46.169551
+   },
+   {
+    "start": 40,
+    "end": 50,
+    "text": "There are plenty of speeches.",
+    "final": true,
+    "seen": 56.127684
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "text": "There is no need to prepare.",
+    "final": true,
+    "seen": 65.973521
+   },
+   {
+    "start": 60,
+    "end": 70,
+    "text": "The wind is calm.",
+    "final": true,
+    "seen": 74
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.6,
+    "text": "This is a life-threatening situation."
+   },
+   {
+    "start": 9.12,
+    "end": 12.12,
+    "text": "A storm surge warning is in effect for the Florida Keys and Tampa Bay."
+   },
+   {
+    "start": 19.5,
+    "end": 21.6,
+    "text": "Rising water will move inland from the coastline."
+   },
+   {
+    "start": 27.36,
+    "end": 30.96,
+    "text": "Persons in these areas should take all necessary actions to protect life and property."
+   },
+   {
+    "start": 37.68,
+    "end": 40.92,
+    "text": "Promptly follow evacuation and other instructions from local officials."
+   },
+   {
+    "start": 46.02,
+    "end": 48.96,
+    "text": "Hurricane conditions are expected somewhere within the warning area."
+   },
+   {
+    "start": 54.24,
+    "end": 57,
+    "text": "Preparations to protect life and property should be rushed to completion."
+   },
+   {
+    "start": 63.48,
+    "end": 66.24,
+    "text": "Maximum sustained winds are near 120 mph."
+   }
+  ]
+ }
+}

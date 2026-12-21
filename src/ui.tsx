@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import type { State, Tick, Line, Signed, Detail } from "./lib/meter";
 import { stateOf } from "./lib/meter";
+import { swapped } from "./lib/values";
 
 export const STATE_TEXT: Record<State, { label: string; icon: string; tone: string }> = {
   idle: { label: "Not started", icon: "○", tone: "bg-white text-ink" },
@@ -10,7 +11,7 @@ export const STATE_TEXT: Record<State, { label: string; icon: string; tone: stri
   alarm: { label: "Not conveying", icon: "✕", tone: "bg-bad text-white" },
   nosign: { label: "No signing", icon: "✕", tone: "bg-bad text-white" },
   reversal: { label: "Says the opposite", icon: "⚠", tone: "bg-bad text-white" },
-  detail: { label: "Wrong detail", icon: "≠", tone: "bg-bad text-white" },
+  detail: { label: "Detail does not match", icon: "≠", tone: "bg-bad text-white" },
 };
 
 export function StatePill({ state, big = false, idleLabel }: { state: State; big?: boolean; idleLabel?: string }) {
@@ -40,7 +41,7 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ No problem found</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
-      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ opposite · ≠ wrong detail</span>
+      <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ opposite · ≠ detail</span>
       <span>each mark = 10 s; each check reads the last 30 s</span>
     </div>
     </div>
@@ -106,20 +107,20 @@ const mmss2 = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60
 export function DetailNotes({ ticks }: { ticks: Tick[] }) {
   const seen = new Map<string, Detail & { a: number; b: number }>();
   for (const t of ticks) if ((t.score ?? 0) >= 45) for (const d of t.details || []) { const k = (d.said + "|" + d.signed).toLowerCase(); seen.set(k, { ...d, a: d.a ?? t.a, b: d.b ?? t.b }); }
-  const items = [...seen.values()].filter((d) => d.look !== "cleared").sort((x, y) => Number(y.look === "confirmed") - Number(x.look === "confirmed")).slice(0, 2);
+  const items = [...seen.values()].filter((d) => d.look !== "cleared" && swapped(d.said, d.signed)).sort((x, y) => Number(y.look === "confirmed") - Number(x.look === "confirmed")).slice(0, 2);
   if (!items.length) return null;
   return <>{items.map((d) => {
     const red = d.look === "confirmed";
     return (
       <div key={d.said + d.signed} role={red ? "alert" : undefined} className={"overflow-hidden rounded-2xl border-[3px] bg-white " + (red ? "border-bad" : "border-warn")}>
         <div className={"flex items-center justify-between gap-3 px-5 py-2.5 font-bold text-white " + (red ? "bg-bad" : "bg-warn")}>
-          <span className="text-lg">{red ? "≠ Wrong detail" : d.look === "pending" ? "! Checking a detail" : "! Check this detail"}</span><span className="font-mono text-sm font-normal">{mmss2(d.a)}-{mmss2(d.b)}</span>
+          <span className="text-lg">{red ? "≠ This detail does not match" : d.look === "pending" ? "! Checking a detail" : "! Check this detail"}</span><span className="font-mono text-sm font-normal">{mmss2(d.a)}-{mmss2(d.b)}</span>
         </div>
         <div className="grid grid-cols-2 divide-x-2 divide-line">
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The official said</div><div className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{d.said}</div></div>
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The interpreter signed</div><div className={"mt-1 text-2xl font-bold leading-tight sm:text-3xl " + (red ? "text-bad" : "text-warn")}>{d.signed}</div></div>
         </div>
-        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read these 10 seconds separately, and both readings fit this value, not the official's. Go by the official's words." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
+        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read these 10 seconds separately, and both read this value, not the official's. Go by the official's words." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
       </div>);
   })}</>;
 }

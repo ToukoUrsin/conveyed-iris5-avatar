@@ -4,13 +4,13 @@ import { AslReport } from "./AslReport";
 import { lastSentences } from "./RealMessage";
 
 const mmss = (s: number) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-const HEAD: Partial<Record<State, string>> = { alarm: "The interpreter was not signing the official's message", nosign: "The official spoke and nobody was signing", reversal: "The signing said the opposite of the official", detail: "The interpreter signed a wrong detail" };
+const HEAD: Partial<Record<State, string>> = { alarm: "The interpreter was not signing the official's message", nosign: "The official spoke and nobody was signing", reversal: "The signing said the opposite of the official", detail: "A detail in the signing does not match the official" };
 
 export function reportText(tick: Tick, state: State, where: string, real?: string) {
   const d = (tick.details || []).filter((x) => x.look === "confirmed");
   return `${HEAD[state] || HEAD.alarm}: ${where}, ${mmss(tick.a)} to ${mmss(tick.b)}.
 The official said: ${real || lastSentences(tick.said)}
-The signing, read by Sign-Speak IRIS 5: ${tick.signed || "(nothing signed)"}${d.length ? "\nWrong detail: " + d.map((x) => `said "${x.said}", signed "${x.signed}"`).join("; ") : ""}
+The signing, read by Sign-Speak IRIS 5: ${tick.signed || "(nothing signed)"}${d.length ? "\nDetail: " + d.map((x) => `said "${x.said}", signed "${x.signed}"`).join("; ") : ""}
 Please have a fluent signer check the recording at this time, repeat the message with a qualified interpreter, and tell Deaf viewers what was missed.
 Automatic sign reading makes mistakes. This report says where to look.`;
 }

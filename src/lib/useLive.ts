@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { swapped } from "./values";
 import { SignSpeakCall, startSession } from "./realtime";
 import { Detail, Line, RULE, SignedLog, Tick, lookAgain, saidIn, sameDetail, scoreWindow, signedIn, stateOf, windowOf } from "./meter";
 
@@ -42,6 +43,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   // every new difference gets one second look; the answer is written into all checks that list it
   async function secondLooks(details: Detail[], blk: { start: number; text: string }[]) {
     for (const d of details) {
+      if (!swapped(d.said, d.signed)) continue;   // only a swapped number, time, date or zone is worth a second look
       const seen = looked.current.find((x) => sameDetail(x, d));
       if (seen) continue;
       const w = blk[windowOf(d, blk.map((x) => x.text))];

@@ -65,7 +65,7 @@ export default function Check() {
     <Shell active="/check">
       <section className="pt-4 pb-5 sm:pt-8">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Check a broadcast.</h1>
-        <p className="mt-3 max-w-2xl text-lg text-mute">Pick where the briefing is playing and draw a box around the interpreter. Conveyed hears the official and reads the signing, both with Sign-Speak. Nothing you share is stored.</p>
+        <p className="mt-3 max-w-2xl text-lg text-mute">Pick where the briefing is playing and draw a box around the interpreter. Conveyed hears the official and reads the signing, both with Sign-Speak. Conveyed keeps no video or sound.</p>
       </section>
       <div className="mb-3 flex flex-wrap gap-3">
         {canShare && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}
