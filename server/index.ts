@@ -62,7 +62,7 @@ function clientIp(req: Request) {
   return (req.headers.get("fly-client-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
 }
 
-// The scoring prompt is word for word eval/prompt_v3.txt (pre-registered in eval/PREREG3.md).
+// The scoring prompt is word for word eval/prompt_v3.txt.
 const PROMPT_SYSTEM = "You compare what a speaker said with what a sign language interpreter signed, to check whether the interpreter is conveying the speaker's message.";
 const PROMPT_V3 = "During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before (interpreters lag).\n\nSpeaker text:\n\"\"\"{s}\"\"\"\n\nReading of the interpreter's signing:\n\"\"\"{i}\"\"\"\n\nThe automatic reader makes many mistakes: words, numbers, names and details are often wrong even when the interpreter is doing a good job. Answer two questions.\n1. score: is the signing about the same subject and message as the speech? 0 to 100: 100 = clearly the same message; 60 = the same subject, with some of the same points; 30 = a related subject; 0 = a different subject, nonsense, or nothing signed.\n2. contradiction: does the signing clearly tell people to do the opposite of an instruction the speaker gave, or clearly state the opposite of a safety fact the speaker gave (for example: evacuate vs stay home, leave vs stay, safe vs not safe, do vs do not)? Ignore numbers, names, places and small details, because the reader often gets those wrong. Only true when the opposite is stated plainly.\nReply with JSON only: {\"score\": n, \"contradiction\": true or false, \"why\": \"max 12 words\"}";
 const PROMPT_USER = (s: string, i: string) => PROMPT_V3.replace("{s}", s).replace("{i}", i);
@@ -70,7 +70,7 @@ const PROMPT_USER = (s: string, i: string) => PROMPT_V3.replace("{s}", s).replac
 // It never raises the alarm on its own (the reader misreads numbers and names); it lists what a fluent signer should check.
 const PROMPT_DETAILS = "During a live briefing, a speaker talks and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the interpreter's signing over about 30 seconds.\n\nSpeaker text:\n\"\"\"{s}\"\"\"\n\nReading of the interpreter's signing:\n\"\"\"{i}\"\"\"\n\nList the specific safety details where the signing gives a DIFFERENT value than the speaker for the same item. Only these kinds of item: a named place, zone, shelter, road or area, including where people should go and whether it is open, closed or full; a time, date or day; a number or amount. Example: said \"zones A and B\", signed \"zones C and D\". Do not list: details the signing leaves out; vague or missing words; different wording with the same meaning (\"persons\" vs \"people\"); instructions or warnings that are reversed or denied (those are checked separately); who does what. Most of the time the list is empty.\nReply with JSON only: {\"diffs\": [{\"said\": \"max 6 words from the speaker\", \"signed\": \"max 6 words from the reading\"}]} with at most 3 items.";
 const detailCache = new Map<string, any>();
-// Same filter as eval/details_check.py: drop a listed difference when the signed side only leaves words out or says the same words.
+// Same filter as eval/score_P.py: drop a listed difference when the signed side only leaves words out or says the same words.
 const NUMW: Record<string, string> = Object.fromEntries("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ").map((w, n) => [w, String(n)]));
 Object.assign(NUMW, { thirty: "30", forty: "40", fifty: "50", sixty: "60", seventy: "70", eighty: "80", ninety: "90" });
 const STOPD = new Set("a an the and or of to in on at is are be for from by with that this it will can there which who you we they".split(" "));
@@ -201,7 +201,7 @@ async function serveStatic(req: Request, path: string) {
   if (p.includes("..")) return new Response("bad path", { status: 400 });
   let f = Bun.file(join(DIST, p));
   let status = 200;
-  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); if (!["/", "/be", "/check", "/how", "/record", "/report", "/watch"].includes(p.replace(/\/+$/, "") || "/")) status = 404; f = Bun.file(join(DIST, "index.html")); }
+  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); if (!["/", "/be", "/check", "/how", "/report", "/watch"].includes(p.replace(/\/+$/, "") || "/")) status = 404; f = Bun.file(join(DIST, "index.html")); }
   const type = MIME[extname(f.name || "")] || "application/octet-stream";
   const cache = (p.startsWith("/assets/") ? "public, max-age=31536000, immutable" : p.startsWith("/media/") ? "public, max-age=86400" : "no-cache");
   // Range support for video
@@ -238,8 +238,6 @@ Bun.serve({
       const av = /^\/api\/asl\/([0-9a-f]{32})\.mp4$/.exec(url.pathname);
       if (av) { const v = aslCache.get(av[1]); return v ? sendVideo(req, v) : new Response("not found", { status: 404 }); }
       if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
-      // the recording harness is for our own tests only
-      if (url.pathname.replace(/\/+$/, "") === "/record" && !url.searchParams.has("harness")) return new Response("not found", { status: 404 });
       return await serveStatic(req, url.pathname);
     } catch (e: any) {
       return json({ error: String(e?.message || e) }, e?.status || 500);

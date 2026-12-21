@@ -1,5 +1,5 @@
 // The meter: compares what was said with what the signing conveys.
-// Rule pre-registered in eval/PREREG2.md: every 10 s, score the last 30 s block (3 windows of signing read by IRIS 5)
+// Rule (eval/README.md): every 10 s, score the last 30 s block (3 windows of signing read by IRIS 5)
 // against the speech from 6 s before the block to 1 s after it. Red when two blocks in a row score below 15,
 // or when the last two windows have no signing while there is speech.
 export type Line = { start: number; end: number; text: string };
@@ -37,7 +37,8 @@ export function stateOf(ticks: Tick[]): State {
   if (two.length === 2 && two.every((k) => (k.score ?? 100) < RULE.alarmBelow)) return "alarm";
   if (two.length === 2 && two.every((k) => k.contradiction)) return "reversal";
   // a wrong place, time or number that two separate readings of the signing agree on
-  if ((last.details || []).some((d) => d.look === "confirmed")) return "detail";
+  // it stays red for a minute after it was signed, so the pill and the message below agree
+  if (spoken.some((k) => (k.score ?? 0) >= RULE.okAt && (k.details || []).some((d) => d.look === "confirmed" && last.b - (d.b ?? k.b) <= 60))) return "detail";
   return (last.score ?? 0) >= RULE.okAt ? "ok" : "unclear";
 }
 
