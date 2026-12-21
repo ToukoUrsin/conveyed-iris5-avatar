@@ -124,7 +124,7 @@ async function serveStatic(req: Request, path: string) {
   if (p.includes("..")) return new Response("bad path", { status: 400 });
   let f = Bun.file(join(DIST, p));
   let status = 200;
-  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); if (!["/", "/be", "/check", "/how", "/record"].includes(p.replace(/\/+$/, "") || "/")) status = 404; f = Bun.file(join(DIST, "index.html")); }
+  if (p === "/" || !(await f.exists())) { if (extname(p)) return new Response("not found", { status: 404 }); if (!["/", "/be", "/check", "/how", "/record", "/report"].includes(p.replace(/\/+$/, "") || "/")) status = 404; f = Bun.file(join(DIST, "index.html")); }
   const type = MIME[extname(f.name || "")] || "application/octet-stream";
   const cache = (p.startsWith("/assets/") ? "public, max-age=31536000, immutable" : p.startsWith("/media/") ? "public, max-age=86400" : "no-cache");
   // Range support for video

@@ -32,10 +32,11 @@ export default function Watch() {
     <Shell active="/">
       <section className="pt-2 pb-6 sm:pt-6">
         <h1 className="max-w-4xl text-4xl font-bold leading-[1.0] tracking-tight sm:text-6xl">Is the interpreter saying what was said?</h1>
-        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Conveyed reads the ASL interpreter of a live briefing with Sign-Speak IRIS 5 and shows, in under a minute, when the signing stops carrying the speaker's message.</p>
+        <p className="mt-4 max-w-2xl text-lg text-mute sm:text-xl">Deaf viewers see it first when the interpreter beside an official is not signing the message. Conveyed reads the signing with Sign-Speak IRIS 5, compares it with what is said, and in under a minute turns what you saw into evidence a hearing office can read.</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a href="/be" className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white">Be the interpreter</a>
           <a href="/check" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Check a broadcast</a>
+          <a href="/report" className="rounded-full bg-white px-6 py-3 text-base font-semibold shadow-sm">Report in ASL</a>
           <a href="#real" className="rounded-full px-3 py-3 text-base font-semibold text-bad underline decoration-2 underline-offset-4">The real 2017 briefing: red in 40 s</a>
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="rounded-full px-3 py-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide ASL" : "This page in ASL"}</button>
         </div>

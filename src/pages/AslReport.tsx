@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { SignSpeakCall, startSession } from "../lib/realtime";
 
 // A Deaf viewer adds their own report in ASL: front camera -> Sign-Speak IRIS 5 -> English they can edit.
-export function AslReport({ evidence }: { evidence: string }) {
-  const [open, setOpen] = useState(false);
+export function AslReport({ evidence, autoOpen = false }: { evidence: string; autoOpen?: boolean }) {
+  const [open, setOpen] = useState(autoOpen);
   const [phase, setPhase] = useState<"idle" | "camera" | "connecting" | "signing" | "reading" | "done" | "error">("idle");
   const [text, setText] = useState("");
   const [err, setErr] = useState("");
@@ -34,6 +34,7 @@ export function AslReport({ evidence }: { evidence: string }) {
   }
   function stop() { clearTimeout(timer.current); if (call.current) { call.current.send({ type: "slr.stop" }); setPhase("reading"); } }
   const full = (text.trim() ? "From a Deaf viewer (signed in ASL, read by Sign-Speak IRIS 5): " + text.trim() + "\n\n" : "") + evidence;
+  if (open && phase === "idle") return <button onClick={cam} className="rounded-full bg-ink px-5 py-3 text-base font-semibold text-white">Turn on camera and sign your report</button>;
   if (!open) return <button onClick={cam} className="mt-3 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Add your report in ASL</button>;
   return (
     <div className="mt-4 rounded-xl bg-paper p-4">

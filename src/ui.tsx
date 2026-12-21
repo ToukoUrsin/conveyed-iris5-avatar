@@ -65,7 +65,7 @@ export function Columns({ said, signed, last }: { said: string; signed: string; 
 }
 
 export function Shell({ children, active }: { children: ReactNode; active?: string }) {
-  const nav = [["/", "Watch", "Watch"], ["/be", "Be the interpreter", "Try"], ["/check", "Check a broadcast", "Check"], ["/how", "How it works", "How"]];
+  const nav = [["/", "Watch", "Watch"], ["/be", "Be the interpreter", "Try"], ["/check", "Check a broadcast", "Check"], ["/report", "Report in ASL", "Report"], ["/how", "How it works", "How"]];
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 py-4">
