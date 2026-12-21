@@ -16,6 +16,9 @@ const IP_SESSIONS_PER_HOUR = Number(process.env.IP_SESSIONS_PER_HOUR || 6);
 
 let day = new Date().toISOString().slice(0, 10);
 let sessionsToday = 0;
+let judgeSessionsToday = 0;
+const JUDGE_CODE = process.env.JUDGE_CODE || "";
+const JUDGE_SESSIONS = Number(process.env.JUDGE_SESSIONS || 40);
 const ipLog = new Map<string, number[]>();
 const scoreCache = new Map<string, any>();
 // /api/score calls a paid LLM: cap it per visitor (a live check needs about 6 calls a minute)
@@ -91,15 +94,17 @@ async function score(said: string, signed: string) {
 
 async function mintSecret(req: Request) {
   const today = new Date().toISOString().slice(0, 10);
-  if (today !== day) { day = today; sessionsToday = 0; }
+  if (today !== day) { day = today; sessionsToday = 0; judgeSessionsToday = 0; }
   if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
-  if (sessionsToday >= DAILY_SESSIONS) return json({ error: "Today's live sessions are used up. The recorded runs still work.", code: "daily_cap" }, 429);
+  let body: any = {};
+  try { body = await readJson(req); } catch {}
+  const isJudge = !!JUDGE_CODE && body.judge === JUDGE_CODE;
+  if (isJudge && judgeSessionsToday >= JUDGE_SESSIONS) return json({ error: "Today's judge sessions are used up. The recorded runs still work.", code: "judge_cap" }, 429);
+  if (!isJudge && sessionsToday >= DAILY_SESSIONS) return json({ error: "Today's live sessions are used up. The recorded runs still work.", code: "daily_cap" }, 429);
   const ip = clientIp(req);
   const now = Date.now();
   const hits = (ipLog.get(ip) || []).filter((t) => now - t < 3600_000);
-  if (hits.length >= IP_SESSIONS_PER_HOUR) return json({ error: "Too many live sessions from this address this hour.", code: "ip_cap" }, 429);
-  let body: any = {};
-  try { body = await readJson(req); } catch {}
+  if (!isJudge && hits.length >= IP_SESSIONS_PER_HOUR) return json({ error: "Too many live sessions from this address this hour.", code: "ip_cap" }, 429);
   const withAudio = !!body.audio;
   const session: any = {
     modalities: withAudio ? ["slr", "asr"] : ["slr"],
@@ -113,7 +118,7 @@ async function mintSecret(req: Request) {
   });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok) return json({ error: j?.error?.message || "Sign-Speak refused the session", code: j?.error?.code, status: r.status }, 502);
-  hits.push(now); ipLog.set(ip, hits); sessionsToday++;
+  hits.push(now); ipLog.set(ip, hits); if (isJudge) judgeSessionsToday++; else sessionsToday++;
   return json({ client_secret: j.client_secret, ice_servers: j.ice_servers || [], session: j.session, max_seconds: 180 });
 }
 

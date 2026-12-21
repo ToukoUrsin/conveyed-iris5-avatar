@@ -55,7 +55,10 @@ export class SignSpeakCall {
 }
 
 export async function startSession(audio: boolean): Promise<SessionInfo> {
-  const r = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio }) });
+  // judges get their own quota: open the site once with ?judge=CODE (the code is in the submission form)
+  try { const q = new URLSearchParams(location.search).get("judge"); if (q) localStorage.setItem("judge", q); } catch {}
+  let judge = ""; try { judge = localStorage.getItem("judge") || ""; } catch {}
+  const r = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio, judge }) });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "Live session unavailable");
   return j;
