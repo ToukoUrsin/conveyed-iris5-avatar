@@ -18,7 +18,7 @@ const IP_SESSIONS_PER_HOUR = Number(process.env.IP_SESSIONS_PER_HOUR || 6);
 let day = new Date().toISOString().slice(0, 10);
 let sessionsToday = 0;
 let judgeSessionsToday = 0;
-const JUDGE_CODE = process.env.JUDGE_CODE || "";
+const JUDGE_CODE = (process.env.JUDGE_CODE || "").trim();
 const JUDGE_SESSIONS = Number(process.env.JUDGE_SESSIONS || 40);
 const ipLog = new Map<string, number[]>();
 const scoreCache = new Map<string, any>();
@@ -163,7 +163,7 @@ async function mintSecret(req: Request) {
   if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
   let body: any = {};
   try { body = await readJson(req); } catch {}
-  const isJudge = !!JUDGE_CODE && body.judge === JUDGE_CODE;
+  const isJudge = !!JUDGE_CODE && String(body.judge || "").trim() === JUDGE_CODE;
   if (isJudge && judgeSessionsToday >= JUDGE_SESSIONS) return json({ error: "Today's judge sessions are used up. The recorded runs still work.", code: "judge_cap" }, 429);
   if (!isJudge && sessionsToday >= DAILY_SESSIONS) return json({ error: "Today's live sessions are used up. The recorded runs still work.", code: "daily_cap" }, 429);
   const ip = clientIp(req);
