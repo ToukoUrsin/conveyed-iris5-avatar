@@ -29,7 +29,7 @@ export default function Check() {
       webAudio.current.ctx.resume(); return webAudio.current.out.stream.getAudioTracks()[0] || null;
     } catch { return null; }
   }
-  const live = useLive({ clock: () => (src === "file" ? v.current?.currentTime || 0 : (performance.now() - t0.current) / 1000) });
+  const live = useLive({ interim: false, clock: () => (src === "file" ? v.current?.currentTime || 0 : (performance.now() - t0.current) / 1000) });
 
   async function useTab() {
     setErr("");
@@ -39,7 +39,7 @@ export default function Check() {
       if (!s.getAudioTracks().length) setErr("No tab audio was shared, so the speaker cannot be heard. Share again and tick 'Also share tab audio'.");
     } catch { setErr("Sharing was cancelled."); }
   }
-  // a phone or laptop camera pointed at the TV: the back camera for the picture, the microphone for the official
+  // a camera pointed at the screen: the back camera for the picture, the microphone for the official
   async function useCamera() {
     setErr("");
     try {
@@ -89,7 +89,7 @@ export default function Check() {
       </section>
       <div className="mb-3 flex flex-wrap gap-3">
         {canShare && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}
-        <button onClick={useCamera} disabled={running} className={"rounded-full px-5 py-2.5 font-semibold disabled:opacity-40 " + (canShare ? "bg-white shadow-sm" : "bg-ink text-white")}>Point my camera at the TV</button>
+        <button onClick={useCamera} disabled={running} className={"rounded-full px-5 py-2.5 font-semibold disabled:opacity-40 " + (canShare ? "bg-white shadow-sm" : "bg-ink text-white")}>Use my camera</button>
         <label className={"rounded-full bg-white px-5 py-2.5 font-semibold shadow-sm " + (running ? "opacity-40" : "cursor-pointer")}>
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
@@ -102,7 +102,7 @@ export default function Check() {
         <video ref={v} playsInline className="block aspect-video w-full bg-[#1d2733] object-contain" />
         {src === "none" && (
           <ol className="absolute inset-0 grid content-center gap-2 overflow-y-auto p-3 text-white sm:grid-cols-3 sm:gap-6 sm:p-10">
-            {[["1", "Pick the briefing", "A browser tab with its sound, your camera pointed at the TV, or a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the box", "Green: no problem found. Red: you get the official's words."]].map(([n, h, d]) => (
+            {[["1", "Pick the briefing", "A browser tab with its sound, a camera picture, or a video file."], ["2", "Draw a box", "around the interpreter on the picture."], ["3", "Watch the box", "Green: no problem found. Red: you get the official's words."]].map(([n, h, d]) => (
               <li key={n} className="rounded-2xl bg-white/10 p-2 sm:p-4"><div className="text-lg font-bold sm:text-3xl">{n} <span className="sm:hidden">{h}</span></div><div className="mt-1 hidden text-lg font-semibold sm:block">{h}</div><div className="mt-1 hidden text-[15px] text-white/75 sm:block">{d}</div></li>
             ))}
           </ol>)}

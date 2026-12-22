@@ -7,7 +7,8 @@ export type LiveStatus = "off" | "connecting" | "waiting" | "live" | "ended" | "
 
 // Runs one live check: a video track (the interpreter) goes to IRIS 5; speech comes either from a
 // fixed timed script (the demo briefing) or from Sign-Speak speech recognition on an audio track.
-export function useLive(opts: { clock: () => number; script?: Line[] }) {
+// interim: show IRIS's half-finished readings while someone signs to their own camera. A broadcast check shows finished 10 s windows only.
+export function useLive(opts: { clock: () => number; script?: Line[]; interim?: boolean }) {
   const [status, setStatus] = useState<LiveStatus>("off");
   const [error, setError] = useState("");
   const [ticks, setTicks] = useState<Tick[]>([]);
@@ -26,6 +27,8 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   // the last few 10 s windows as small video clips, kept in memory only, for a second look at a wrong detail
   const clips = useRef<Map<number, Promise<Blob>>>(new Map());
   const rec = useRef<{ a: number; r: MediaRecorder } | null>(null);
+  // the official has been silent for 10 s: a signer at rest makes the reader invent words, so the page keeps the last reading (checks are unchanged)
+  const quiet = useRef(false);
   const looked = useRef<Detail[]>([]);
   const track = useRef<MediaStreamTrack | null>(null);
   function recordWindow(a: number) {
@@ -71,7 +74,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   }, []);
 
   const start = useCallback(async (video: MediaStreamTrack, audio?: MediaStreamTrack | null, onAdmitted?: () => void) => {
-    evlog.current = []; pending.current = []; silent.current = ""; clips.current = new Map(); looked.current = []; track.current = video; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
+    evlog.current = []; quiet.current = false; pending.current = []; silent.current = ""; clips.current = new Map(); looked.current = []; track.current = video; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
     setStatus("connecting");
     try {
       const info = await startSession(!!audio);
@@ -82,7 +85,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
         const gap = (performance.now() - stoppedAt.current) / 1000;
         c.send({ type: "slr.start", preroll_frames: Math.min(150, Math.round(gap * 30) + 3) });
         const w = pending.current.shift()!;
-        setSignedNow(text);
+        if (!quiet.current) setSignedNow(text);
         const signedW = text.trim(), seenAt = clockRef.current();
         log.current.segs.set(String(w.a), { start: w.a, end: w.b, text: signedW, final: true, seen: seenAt });
         const wins = log.current.list().filter((s) => s.end <= w.b + 0.01);
@@ -103,7 +106,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
           stopAt.current = performance.now() + (info.max_seconds || 180) * 1000;
           onAdmitted?.();
         }
-        if (e.type === "slr.transcript.delta") setSignedNow(e.text || "");
+        if (e.type === "slr.transcript.delta" && opts.interim !== false && !quiet.current) setSignedNow(e.text || "");
         if (e.type === "slr.transcript.done") {
           const late = silent.current && log.current.segs.get(silent.current);
           if (late && !pending.current.length) { late.text = (e.text || "").trim(); silent.current = ""; }   // it came after all: the next checks use it
@@ -129,7 +132,8 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
         // (answers for real signing took 3.7 s in the middle and 8.3 s at most in our recorded runs)
         if (pending.current.length && performance.now() - stoppedAt.current > 9000) { evlog.current.push({ type: "window.silent", at: clockRef.current() }); silent.current = String(pending.current[0].a); windowDone(""); }
         const t = clockRef.current();
-        setSaidNow(saidIn(saidLines(), t - 4, t));
+        const heard = saidIn(saidLines(), t - 4, t);   // the last 10 s of speech
+        setSaidNow(heard); quiet.current = !heard && saidLines().some((l) => l.end < t);
         const a = nextWin.current, b = a + RULE.window;
         if (t < b) return;
         // close this window's utterance and open the next one at once
