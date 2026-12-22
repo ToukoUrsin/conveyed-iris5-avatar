@@ -29,6 +29,33 @@ const scoreLog = new Map<string, number[]>();
 const DAILY_LOOKS = Number(process.env.DAILY_LOOKS || 150);
 const DAILY_ASL = Number(process.env.DAILY_ASL || 40);
 let looksToday = 0, aslToday = 0;
+// The counters above live in memory and start again when the machine sleeps. The real guard is Sign-Speak's own usage report,
+// which survives a restart: visitors stop at a daily spend and at a reserve kept for the judges' link.
+const CREDIT_TOTAL = Number(process.env.CREDIT_TOTAL || 400);          // the hackathon credit
+const CREDIT_SINCE = Number(process.env.CREDIT_SINCE || 1797206400);   // 14 Dec 2026, before the first call
+const RESERVE_JUDGES = Number(process.env.RESERVE_JUDGES || 45);       // visitors stop here
+const RESERVE_LAST = Number(process.env.RESERVE_LAST || 3);            // everybody stops here
+const PUBLIC_CREDITS_PER_DAY = Number(process.env.PUBLIC_CREDITS_PER_DAY || 12);
+let usage = { at: 0, left: Infinity, today: 0 };
+async function credits() {
+  if (Date.now() - usage.at < 45_000 || !SS_KEY) return usage;
+  try {
+    const r = await fetch(SS + "/usage?start_time=" + CREDIT_SINCE, { headers: { authorization: "Bearer " + SS_KEY }, signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const rows: any[] = (await r.json()).data || [], d0 = Math.floor(Date.now() / 86400_000) * 86400;
+      const sum = (xs: any[]) => xs.reduce((a, x) => a + (Number(x.credits) || 0), 0);
+      usage = { at: Date.now(), left: CREDIT_TOTAL - sum(rows), today: sum(rows.filter((x) => x.start_time >= d0)) };
+    }
+  } catch {}
+  return usage;   // if the report cannot be read, the last one counts, and the counters above still hold
+}
+async function spent(judge: boolean): Promise<string | null> {
+  const u = await credits();
+  if (u.left <= RESERVE_LAST) return "The Sign-Speak credit for live checks is used up. The recorded runs still work.";
+  if (!judge && (u.left <= RESERVE_JUDGES || u.today >= PUBLIC_CREDITS_PER_DAY)) return "Today's live checks for visitors are used up. The recorded runs still work.";
+  return null;
+}
+const isJudgeCode = (v: unknown) => !!JUDGE_CODE && String(v || "").trim() === JUDGE_CODE;
 const extraLog = new Map<string, number[]>();
 function overPerHour(kind: string, ip: string, max: number) {
   const now = Date.now(), k = kind + ip, hits = (extraLog.get(k) || []).filter((t) => now - t < 3600_000);
@@ -103,6 +130,7 @@ async function secondLook(req: Request) {
   if (Number(req.headers.get("content-length") || 0) > 6_000_000) return json({ error: "clip too large" }, 413);
   if (looksToday >= DAILY_LOOKS || overPerHour("look", clientIp(req), 40)) return json({ error: "No second looks left right now." }, 429);
   const f = await req.formData(); const clip = f.get("clip");
+  const no = await spent(isJudgeCode(f.get("judge"))); if (no) return json({ error: no }, 429);
   const first = { said: String(f.get("item_said") || "").slice(0, 80), signed: String(f.get("item_signed") || "").slice(0, 80) };
   if (!(clip instanceof Blob) || clip.size > 6_000_000 || !first.signed || !first.said) return json({ error: "clip, item_said and item_signed are needed" }, 400);
   looksToday++;
@@ -121,6 +149,7 @@ async function aslAnswer(req: Request) {
   const key = createHash("sha256").update(text).digest("hex").slice(0, 32);
   if (!aslCache.has(key)) {
     if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
+    const no = await spent(isJudgeCode(b.judge)); if (no) return json({ error: "No more ASL answers right now. The English is above." }, 429);
     if (aslToday >= DAILY_ASL || overPerHour("asl", clientIp(req), 8)) return json({ error: "No more ASL answers right now. The English is above." }, 429);
     aslToday++;
     const j = await ssJob("/sign/generations", { model: "slg.3.md", input: { text }, avatar: "v2-subject-2", background: "solid", background_color: "#F6F4EF" }, 90_000);
@@ -163,7 +192,8 @@ async function mintSecret(req: Request) {
   if (!SS_KEY) return json({ error: "live mode is not configured" }, 503);
   let body: any = {};
   try { body = await readJson(req); } catch {}
-  const isJudge = !!JUDGE_CODE && String(body.judge || "").trim() === JUDGE_CODE;
+  const isJudge = isJudgeCode(body.judge);
+  const no = await spent(isJudge); if (no) return json({ error: no, code: "credit_cap" }, 429);
   if (isJudge && judgeSessionsToday >= JUDGE_SESSIONS) return json({ error: "Today's judge sessions are used up. The recorded runs still work.", code: "judge_cap" }, 429);
   if (!isJudge && sessionsToday >= DAILY_SESSIONS) return json({ error: "Today's live sessions are used up. The recorded runs still work.", code: "daily_cap" }, 429);
   const ip = clientIp(req);
@@ -220,7 +250,7 @@ Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     try {
-      if (url.pathname === "/api/health") return json({ ok: true, live: !!SS_KEY, sessionsToday, dailyCap: DAILY_SESSIONS });
+      if (url.pathname === "/api/health") return json({ ok: true, live: !!SS_KEY, visitors: (await spent(false)) || sessionsToday >= DAILY_SESSIONS ? "closed" : "open", judges: (await spent(true)) || judgeSessionsToday >= JUDGE_SESSIONS ? "closed" : "open" });
       if (url.pathname === "/api/session" && req.method === "POST") return await mintSecret(req);
       if (url.pathname === "/api/score" && req.method === "POST") {
         const b: any = await readJson(req);

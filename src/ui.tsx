@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import type { State, Tick, Line, Signed, Detail } from "./lib/meter";
-import { stateOf } from "./lib/meter";
+import { shownAt } from "./lib/meter";
 import { saidToo, swapped } from "./lib/values";
 
 export const STATE_TEXT: Record<State, { label: string; icon: string; tone: string }> = {
@@ -28,12 +28,12 @@ export const isRed = (s: State) => s === "alarm" || s === "nosign" || s === "rev
 
 export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
   const span = Math.max(length, 1);
-  // each window is coloured by the meter's state once that window was scored (rolling rule), not by its single score
+  // each mark keeps the colour the page showed at that time; a later answer does not repaint it
   return (
     <div>
     <div className="relative h-3 w-full overflow-hidden rounded-full bg-line" aria-hidden>
       {ticks.map((k, i) => {
-        const st = stateOf(ticks.slice(0, i + 1));
+        const st = shownAt(ticks, i);
         const c = st === "ok" ? "bg-ok" : st === "unclear" ? "bg-warn" : isRed(st) ? "bg-bad" : "bg-mute/30";
         return <div key={i} className={"absolute top-0 h-full " + c} style={{ left: ((k.b - 10) / span) * 100 + "%", width: (10 / span) * 100 - 0.4 + "%" }} />;
       })}
@@ -42,7 +42,7 @@ export function Strip({ ticks, length }: { ticks: Tick[]; length: number }) {
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ok align-middle" />✓ No problem found</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-warn align-middle" />! Checking</span>
       <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-bad align-middle" />✕ Not conveying · ⚠ opposite · ≠ detail</span>
-      <span>each mark = 10 s; each check reads the last 30 s</span>
+      <span>each mark = 10 s, in the colour shown at that time</span>
     </div>
     </div>
   );
@@ -120,7 +120,7 @@ export function DetailNotes({ ticks }: { ticks: Tick[] }) {
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The official said</div><div className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{d.said}</div></div>
           <div className="p-4 sm:p-5"><div className="text-sm font-semibold text-mute">The interpreter signed</div><div className={"mt-1 text-2xl font-bold leading-tight sm:text-3xl " + (red ? "text-bad" : "text-warn")}>{d.signed}</div></div>
         </div>
-        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read these 10 seconds separately, and both read this value, not the official's. Go by the official's words." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "Read once. Sign reading often misses numbers and names, so check it against the captions."}</p>
+        <p className="border-t-2 border-line px-5 py-3 text-[15px] text-[#555]">{red ? "Two IRIS 5 models read these 10 seconds separately, and both read this value, not the official's. Go by the official's words." : d.look === "pending" ? "A larger IRIS 5 model is reading these 10 seconds again." : "The second reading did not settle it. Sign reading often misses numbers and names, so go by the official's words."}</p>
       </div>);
   })}</>;
 }

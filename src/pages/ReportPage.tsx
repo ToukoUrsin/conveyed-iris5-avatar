@@ -11,7 +11,7 @@ export default function ReportPage() {
     <Shell active="/report">
       <section className="max-w-3xl pt-2 sm:pt-6">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">You saw it first. Report it in ASL.</h1>
-        <p className="mt-3 text-lg text-mute sm:text-xl">Deaf viewers are the first to see that an interpreter is not signing the message. Sign what you saw: IRIS 5 turns it into English you can check and edit, and Conveyed adds what a hearing office needs to act. Then email it, or run the briefing through Check a broadcast to add the meter's evidence.</p>
+        <p className="mt-3 text-lg text-mute sm:text-xl">When the signing makes no sense, Deaf viewers see it first. Sign what you saw: IRIS 5 turns it into English you can check and edit, and Conveyed adds what a hearing office needs to act. Then email it. For a wrong time or number, run the briefing through Check a broadcast and send what it found.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">Which briefing<input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="e.g. County storm briefing, Channel 7" className="mt-1 block w-full rounded-xl bg-white px-4 py-3 text-base font-normal shadow-sm" /></label>
           <label className="block text-sm font-semibold">When<input value={when} onChange={(e) => setWhen(e.target.value)} placeholder="e.g. today 2:10 pm" className="mt-1 block w-full rounded-xl bg-white px-4 py-3 text-base font-normal shadow-sm" /></label>

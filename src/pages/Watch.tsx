@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadRuns, Run } from "../runs";
-import { stateOf, Tick } from "../lib/meter";
+import { asOf, stateOf, Tick } from "../lib/meter";
 import { firstRed } from "../lib/flag";
 import { BORDER, Broadcast, Shell, StatePill, Strip, lastLines, lastSigned, isRed, DetailNotes } from "../ui";
 import { Report } from "./Report";
@@ -20,14 +20,18 @@ export default function Watch() {
     let raf = 0; const loop = () => { setT(v.current?.currentTime || 0); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
   }, [run]);
-  const ticks: Tick[] = useMemo(() => (run ? run.ticks.filter((k) => (k.at ?? k.t) <= t).map((k) => ({ ...k, details: (k.details || []).map((d) => (d.look && (d.at ?? 0) > t ? { ...d, look: "pending" as const } : d)) })) : []), [run, t]);
+  const ticks: Tick[] = useMemo(() => (run ? asOf(run.ticks, t) : []), [run, t]);
   const st0 = stateOf(ticks);
   const state = st0 === "idle" && t > 0.5 ? "listening" : st0;
   // the first red stays on screen, so a viewer who looks away still gets the message
   const first = useMemo(() => firstRed(ticks), [ticks]);
   const pick = (k: number) => { setI(k); setEnded(false); setT(0); };
   const redAt = useMemo(() => { if (!run) return 0; const all = [...run.ticks.map((k) => k.at ?? k.t), ...run.ticks.flatMap((k) => (k.details || []).map((d) => d.at || 0))].filter(Boolean).sort((a, b) => a - b);
-    return all.find((x) => firstRed(run.ticks.filter((k) => (k.at ?? k.t) <= x).map((k) => ({ ...k, details: (k.details || []).map((d) => (d.look && (d.at ?? 0) > x ? { ...d, look: "pending" as const } : d)) })))) || 0; }, [run]);
+    return all.find((x) => firstRed(asOf(run.ticks, x))) || 0; }, [run]);
+  // a run that turns red opens 8 seconds before it does; the whole run is one press away
+  const lead = redAt > 8 ? redAt - 8 : 0;
+  const mm = (x: number) => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+  useEffect(() => { const el = v.current; if (!el || !lead) return; const go = () => { el.currentTime = lead; }; if (el.readyState >= 1) go(); else { el.addEventListener("loadedmetadata", go, { once: true }); return () => el.removeEventListener("loadedmetadata", go); } }, [run, lead]);
   const replay = () => { const el = v.current; if (el) { el.currentTime = 0; el.play(); setEnded(false); } };
 
   return (
@@ -35,13 +39,14 @@ export default function Watch() {
       <section className="grid items-end gap-6 pt-2 pb-7 sm:pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <h1 className="text-[40px] font-bold leading-[1.02] tracking-tight sm:text-[54px]">When the interpreter is wrong, get the real message.</h1>
-          <p className="mt-4 max-w-[60ch] text-lg text-[#4b4f55]">For Deaf viewers of emergency briefings. Conveyed reads the interpreter with Sign-Speak IRIS 5, hears the official, and tells you in under a minute when the two do not match. Then it shows you what was really said, in English and ASL.</p>
+          <p className="mt-4 max-w-[60ch] text-lg text-[#4b4f55]">For Deaf viewers of emergency briefings. Some mistakes you can see. A wrong evacuation time you cannot. Conveyed reads the interpreter with Sign-Speak IRIS 5, hears the official, and usually turns red in about a minute when the two do not match. Then it shows you what was really said, in English and ASL.</p>
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="mt-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide the ASL" : "This page in ASL"}</button>
           {asl && <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="mt-3 block w-full max-w-sm rounded-2xl" aria-label="This page in ASL, by Sign-Speak's avatar" />}
+          {asl && <p className="mt-1 text-sm text-mute">Signed by Sign-Speak's avatar. No fluent signer has checked it yet.</p>}
         </div>
         <figure className="rounded-2xl bg-white p-5 shadow-sm">
           <blockquote className="text-xl font-semibold leading-snug">“I asked other people if the hurricane was actually headed straight for us. I had no idea.”</blockquote>
-          <figcaption className="mt-2 text-[15px] leading-snug text-[#4b4f55]">Julie Beacham-Hooie, a deaf resident of Bradenton, Florida, after her county's 2017 Hurricane Irma briefing was signed by a man who was not a trained interpreter. <a className="underline" href="https://weather.com/news/news/sign-language-pizza-bear-monster-irma" target="_blank" rel="noreferrer">The Weather Channel, 18 Sept 2017</a>. She has no connection to Conveyed.</figcaption>
+          <figcaption className="mt-2 text-[15px] leading-snug text-[#4b4f55]">Julie Beacham-Hooie, a deaf resident of Bradenton, Florida, after her county's 2017 Hurricane Irma briefing was signed by a man who was not a qualified interpreter. <a className="underline" href="https://weather.com/news/news/sign-language-pizza-bear-monster-irma" target="_blank" rel="noreferrer">The Weather Channel, 18 Sept 2017</a>. She has no connection to Conveyed.</figcaption>
         </figure>
       </section>
 
@@ -58,8 +63,9 @@ export default function Watch() {
             </Broadcast>
             <div className="mt-3"><Strip ticks={ticks} length={run.length} /></div>
             <div className="mt-3 flex items-start justify-between gap-4 text-[15px] leading-snug text-[#4b4f55]">
-              <p>{run.about}</p>
-              <span className="flex shrink-0 gap-2">{redAt > 0 && t < redAt - 3 && <button onClick={() => { const el = v.current; if (el) { el.currentTime = redAt - 2; el.play(); setEnded(false); } }} className="rounded-full bg-bad px-3 py-1 font-semibold text-white">Skip to the alarm</button>}
+              <p>{run.about}{lead > 0 && <span className="text-mute"> Opens at {mm(lead)} of {mm(run.length)}, just before it turns red.</span>}</p>
+              <span className="flex shrink-0 gap-2">{redAt > 0 && (t < lead - 1 ? <button onClick={() => { const el = v.current; if (el) { el.currentTime = lead; el.play(); setEnded(false); } }} className="rounded-full bg-bad px-3 py-1 font-semibold text-white">Skip to the alarm</button>
+                : <button onClick={replay} className="rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">From the start</button>)}
               <button onClick={() => setMuted(!muted)} className="shrink-0 rounded-full bg-white px-3 py-1 font-semibold text-ink shadow-sm">{muted ? "Sound on" : "Sound off"}</button></span>
             </div>
           </div>
@@ -67,9 +73,9 @@ export default function Watch() {
             {first && <RealMessage state={first.state} tick={first.tick} clip={run.clip} />}
             <DetailNotes ticks={ticks} />
             <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="text-sm font-semibold text-mute">The official is saying</div>
+              <div className="text-sm font-semibold text-mute">{run.labels?.said || "The official is saying"}</div>
               <p className="mt-1 text-xl leading-snug">{lastLines(run.said, t, 1) || "…"}</p>
-              <div className="mt-4 border-t-2 border-line pt-4 text-sm font-semibold text-mute">The interpreter is signing, read by IRIS 5</div>
+              <div className="mt-4 border-t-2 border-line pt-4 text-sm font-semibold text-mute">{run.labels?.signed || "The interpreter is signing"}, read by IRIS 5</div>
               <p className="mt-1 text-xl leading-snug" style={{ color: isRed(state) && state !== "detail" ? BORDER[state] : undefined }}>{lastSigned(run.signed, t, 1) || "…"}</p>
             </div>
             {first && <Report tick={first.tick} state={first.state} where={run.where} real={run.clip?.text} />}
@@ -78,7 +84,7 @@ export default function Watch() {
         </section>
       )}
       <section className="mt-14 grid gap-4 sm:grid-cols-3">
-        {[["/check", "Check a broadcast", "Share the tab, open a video, or point your phone at the TV. Works on any briefing with an interpreter on screen."], ["/report", "Report it in ASL", "Sign what you saw. IRIS 5 writes the English, you edit it, and it goes to the office that held the briefing."], ["/be", "Sign it yourself", "Turn on your camera and interpret a hurricane advisory. Stay on message, or try to fool it."]].map(([h, a, b]) => (
+        {[["/check", "Check a broadcast", "Share the tab, open a video, or point your phone at the TV. Works on any briefing with an interpreter on screen."], ["/report", "Report it in ASL", "Sign what you saw. IRIS 5 writes the English, you edit it, and email it to the office that held the briefing."], ["/be", "Sign it yourself", "Turn on your camera and interpret a hurricane advisory. Stay on message, or try to fool it."]].map(([h, a, b]) => (
           <a key={h} href={h} className="rounded-2xl bg-white p-5 shadow-sm hover:shadow-md"><div className="text-xl font-bold">{a}</div><p className="mt-1 text-[15px] leading-snug text-[#4b4f55]">{b}</p></a>))}
       </section>
     </Shell>

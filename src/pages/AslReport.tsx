@@ -34,12 +34,12 @@ export function AslReport({ evidence, autoOpen = false }: { evidence: string; au
   }
   function stop() { clearTimeout(timer.current); if (call.current) { call.current.send({ type: "slr.stop" }); setPhase("reading"); } }
   const full = (text.trim() ? "From a Deaf viewer (signed in ASL, read by Sign-Speak IRIS 5): " + text.trim() + "\n\n" : "") + evidence;
-  if (open && phase === "idle") return <button onClick={cam} className="rounded-full bg-ink px-5 py-3 text-base font-semibold text-white">Turn on camera and sign your report</button>;
+  if (open && phase === "idle") return <div><button onClick={cam} className="rounded-full bg-ink px-5 py-3 text-base font-semibold text-white">Turn on camera and sign your report</button><p className="mt-2 text-sm text-mute">Your video goes to Sign-Speak to be read, and <a className="underline" href="https://sign-speak.com/legal/customer" target="_blank" rel="noreferrer">its terms</a> let it use what it receives to improve its AI. Conveyed keeps no video. Or <button className="underline" onClick={() => setPhase("done")}>type your report</button>.</p></div>;
   if (!open) return <button onClick={cam} className="mt-3 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Add your report in ASL</button>;
   return (
     <div className="mt-4 rounded-xl bg-paper p-4">
       <div className="text-base font-semibold">Your report, in ASL</div>
-      <p className="mt-1 text-[15px] text-[#555]">Sign what you saw. Conveyed turns it into English you can check and edit, and adds it to the report.</p>
+      <p className="mt-1 text-[15px] text-[#555]">Sign what you saw. IRIS 5 turns it into English you can check and edit, and Conveyed adds it to the report. Conveyed keeps no video. Your video goes to Sign-Speak to be read, and <a className="underline" href="https://sign-speak.com/legal/customer" target="_blank" rel="noreferrer">its terms</a> let it use what it receives to improve its AI. You can type instead.</p>
       {(phase === "camera" || phase === "connecting" || phase === "signing") && <video ref={vid} autoPlay muted playsInline className="mt-3 aspect-[4/3] w-full max-w-sm -scale-x-100 rounded-xl bg-black object-cover" />}
       <div className="mt-3 flex flex-wrap gap-2">
         {phase === "camera" && <button onClick={start} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">Start signing</button>}

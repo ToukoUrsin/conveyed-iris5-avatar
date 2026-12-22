@@ -5,6 +5,7 @@ export type Run = {
   length: number; said: Line[]; signed: Signed[]; ticks: Tick[];
   clip?: { text: string; video: string };                // the official's words signed by the avatar
   about: string; credit: string; recorded: string;
+  labels?: { said: string; signed: string };             // when the signer is the speaker, not an interpreter
 };
 export async function loadRuns(): Promise<Run[]> {
   const r = await fetch("/media/runs.json", { cache: "no-cache" });

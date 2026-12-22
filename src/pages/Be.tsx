@@ -43,7 +43,7 @@ export default function Be() {
     <Shell active="/be">
       <section className="pt-2 pb-5 sm:pt-6">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">You are the interpreter.</h1>
-        <p className="mt-3 max-w-2xl text-lg text-mute">A real hurricane advisory plays, line by line. Sign it to your camera and the meter stays green. Sign something else and it turns red in under a minute. IRIS 5 reads your signing live, ten seconds at a time.</p>
+        <p className="mt-3 max-w-2xl text-lg text-mute">A real hurricane advisory plays, line by line. Sign it to your camera and the meter stays green. Sign something else and it usually turns red in about a minute. IRIS 5 reads your signing live, ten seconds at a time. Your video goes to Sign-Speak, whose terms let it use what it receives to improve its AI. Conveyed keeps none.</p>
       </section>
       <section className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div>

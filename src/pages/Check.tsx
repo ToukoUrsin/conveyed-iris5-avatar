@@ -17,6 +17,18 @@ export default function Check() {
   const t0 = useRef(0);
   const crop = useRef<{ track: MediaStreamTrack; stop: () => void } | null>(null);
   const stream = useRef<MediaStream | null>(null);
+  // the sound of a video file: Chrome gives it directly; Safari and Firefox need the Web Audio route
+  const webAudio = useRef<{ ctx: AudioContext; out: MediaStreamAudioDestinationNode } | null>(null);
+  function fileSound(el: HTMLVideoElement): MediaStreamTrack | null {
+    try {
+      if (!webAudio.current && (el as any).captureStream) return ((el as any).captureStream() as MediaStream).getAudioTracks()[0] || null;
+      if (!webAudio.current) {
+        const ctx = new AudioContext(), node = ctx.createMediaElementSource(el), out = ctx.createMediaStreamDestination();
+        node.connect(out); node.connect(ctx.destination); webAudio.current = { ctx, out };
+      }
+      webAudio.current.ctx.resume(); return webAudio.current.out.stream.getAudioTracks()[0] || null;
+    } catch { return null; }
+  }
   const live = useLive({ clock: () => (src === "file" ? v.current?.currentTime || 0 : (performance.now() - t0.current) / 1000) });
 
   async function useTab() {
@@ -46,10 +58,13 @@ export default function Check() {
   async function start() {
     const el = v.current!; setErr("");
     crop.current = cropTrack(el, () => boxRef.current);
-    let audio: MediaStreamTrack | null = null;
-    if (src === "tab" || src === "camera") audio = stream.current?.getAudioTracks()[0] || null;
-    else { const cs = (el as any).captureStream?.() as MediaStream | undefined; audio = cs?.getAudioTracks()[0] || null; }
-    if (!audio) { setErr("This browser could not capture the briefing's sound. Use Chrome or Edge."); }
+    // no sound means nothing to compare the signing with: stop here, before a live session is opened
+    const audio = src === "tab" || src === "camera" ? stream.current?.getAudioTracks()[0] || null : fileSound(el);
+    if (!audio) {
+      crop.current.stop(); crop.current = null;
+      setErr(src === "tab" ? "No tab audio was shared, so there is nothing to compare the signing with. Share again and tick 'Also share tab audio'." : src === "camera" ? "The microphone is off, so the official cannot be heard. Allow it and try again." : "No sound could be read from this video, so there is nothing to compare the signing with. If the video has sound, use Chrome or Edge.");
+      return;
+    }
     t0.current = performance.now();
     await live.start(crop.current!.track, audio, () => { if (src === "file") { el.currentTime = 0; el.play(); el.onended = () => setTimeout(() => stop(), 12000); } });
   }
@@ -69,7 +84,8 @@ export default function Check() {
     <Shell active="/check">
       <section className="pt-4 pb-5 sm:pt-8">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Check a broadcast.</h1>
-        <p className="mt-3 max-w-2xl text-lg text-mute">Pick where the briefing is playing and draw a box around the interpreter. Conveyed hears the official and reads the signing, both with Sign-Speak. Conveyed keeps no video or sound.</p>
+        <p className="mt-3 max-w-2xl text-lg text-mute">Pick where the briefing is playing and draw a box around the interpreter. Conveyed hears the official and reads the signing, both with Sign-Speak. Conveyed keeps no video or sound. Sign-Speak receives both, and <a className="underline" href="https://sign-speak.com/legal/customer" target="_blank" rel="noreferrer">its terms</a> let it use what it receives to improve its AI.</p>
+        <p className="mt-2 text-[15px] text-[#4b4f55]">Works best in Chrome or Edge on a computer.</p>
       </section>
       <div className="mb-3 flex flex-wrap gap-3">
         {canShare && <button onClick={useTab} disabled={running} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-40">Share a tab</button>}

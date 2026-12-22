@@ -54,10 +54,13 @@ export class SignSpeakCall {
   }
 }
 
+// judges get their own quota: open the site once with ?judge=CODE (the code is in the submission form)
+export function judgeCode(): string {
+  try { const q = new URLSearchParams(location.search).get("judge"); if (q) localStorage.setItem("judge", q); return localStorage.getItem("judge") || ""; } catch { return ""; }
+}
+judgeCode();
 export async function startSession(audio: boolean): Promise<SessionInfo> {
-  // judges get their own quota: open the site once with ?judge=CODE (the code is in the submission form)
-  try { const q = new URLSearchParams(location.search).get("judge"); if (q) localStorage.setItem("judge", q); } catch {}
-  let judge = ""; try { judge = localStorage.getItem("judge") || ""; } catch {}
+  const judge = judgeCode();
   const r = await fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio, judge }) });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "Live session unavailable");

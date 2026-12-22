@@ -4,9 +4,9 @@ import { Shell } from "../ui";
 const STEPS: [string, string][] = [
   ["Read the signing", "The interpreter's part of the picture goes to Sign-Speak IRIS 5 over a live WebRTC call. Every 10 seconds is one stretch of signing, and its English comes back about 2 seconds later."],
   ["Hear the official", "The briefing's sound goes to Sign-Speak speech recognition in the same call."],
-  ["Compare the meaning", "Every 10 seconds, the last 30 seconds of signing are compared with what was said, for the message and not the words. Interpreters restructure English, and that is fine."],
-  ["Look again at details", "If the signing gives another number, time, date or zone, IRIS 5 Gaze, a larger model, reads those 10 seconds again on its own. It turns red only when that reading holds the same wrong value and not the official's."],
-  ["Give you the message", "On red, you get the official's own words at once, in English, and signed by Sign-Speak's avatar when you ask for it. The report to the office is already written, and you can add your own words in ASL."],
+  ["Compare the meaning", "Every 10 seconds, the last 30 seconds of signing are compared with what was said, for the message and not the words. Interpreters restructure English, and that is fine. The page asks one thing: do the signing and the English say the same?"],
+  ["Look again at details", "If the signing gives another number, time, date or zone, IRIS 5 Gaze, a larger model, reads those 10 seconds again on its own. Until it answers, the page is amber, not green. It turns red only when that reading holds the same wrong value and not the official's."],
+  ["Give you the message", "On red, you get the official's own words at once, in English, and signed by Sign-Speak's avatar when you ask for it. A report is already written for you to email to the office, and you can add your own words in ASL."],
 ];
 
 export default function How() {
@@ -25,13 +25,15 @@ export default function How() {
             <li><b>Detail does not match:</b> two separate readings give the same different number, time, date or zone.</li>
             <li><b>No signing:</b> the official talks for 20 seconds and nobody signs.</li>
           </ul>
+          <h2 className="mt-10 text-2xl font-semibold">Why not just read the captions?</h2>
+          <p className="mt-2 max-w-[65ch] text-lg leading-relaxed">Read them if they are there and they work for you. But captions are English, and ASL is a language of its own, "the primary language of many North Americans who are deaf and hard of hearing" (<a className="underline" href="https://www.nidcd.nih.gov/health/american-sign-language" target="_blank" rel="noreferrer">US National Institute on Deafness</a>). And if you follow the interpreter, nothing tells you to doubt the time you were just given.</p>
           <h2 className="mt-10 text-2xl font-semibold">What it does not do</h2>
-          <p className="mt-2 max-w-[65ch] text-lg leading-relaxed">It does not replace interpreters or grade a qualified interpreter's choices. Sign reading makes mistakes: it misses details that were left out, and it can miss a headshake that means "no". Green means no problem was found, not that the interpreting is good. The avatar is a stopgap for the minutes when nobody on screen is signing the message. No Deaf person has tested Conveyed yet.</p>
+          <p className="mt-2 max-w-[65ch] text-lg leading-relaxed">It does not replace interpreters or grade a qualified interpreter's choices. Sign reading makes mistakes: it misses details that were left out, and it can miss a headshake that means "no". Green means no problem was found, not that the interpreting is good. The avatar is a stopgap for the minutes when nobody on screen is signing the message, and no fluent signer has checked its ASL. No Deaf person has tested Conveyed yet.</p>
           <h2 className="mt-10 text-2xl font-semibold">What is on the Watch page</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-lg">
 // a line about videos and results that are no longer used was taken out
             <li>Every failing signer is Sign-Speak's avatar, following a script we wrote for the test. No real interpreter is shown failing.</li>
-            <li>Every run was recorded through the live Check page. Conveyed keeps no video or sound; Sign-Speak processes them to answer.</li>
+            <li>Every run was recorded through the live Check page. Conveyed keeps no video or sound. Sign-Speak receives them to answer, under its own terms.</li>
           </ul>
         </div>
         <aside className="h-fit rounded-2xl bg-white p-6 shadow-sm">

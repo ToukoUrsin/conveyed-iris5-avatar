@@ -2,6 +2,7 @@
 // Rule (eval/README.md): every 10 s, score the last 30 s block (3 windows of signing read by IRIS 5)
 // against the speech from 6 s before the block to 1 s after it. Red when two blocks in a row score below 15,
 // or when the last two windows have no signing while there is speech.
+import { judgeCode } from "./realtime";
 export type Line = { start: number; end: number; text: string };
 export type Signed = { start: number; end: number; text: string; final: boolean; seen?: number };
 export type Tick = { t: number; at?: number; a: number; b: number; score: number | null; reason: string; said: string; signed: string; winSigned?: string[]; contradiction?: boolean; details?: Detail[] };
@@ -39,7 +40,18 @@ export function stateOf(ticks: Tick[]): State {
   // a wrong place, time or number that two separate readings of the signing agree on
   // it stays red for a minute after it was signed, so the pill and the message below agree
   if (spoken.some((k) => (k.score ?? 0) >= RULE.okAt && (k.details || []).some((d) => d.look === "confirmed" && last.b - (d.b ?? k.b) <= 60))) return "detail";
+  // a different number or time was read and the second look has not settled it: amber, never green
+  if (spoken.some((k) => (k.details || []).some((d) => (d.look === "pending" || d.look === "unsure") && last.b - (d.b ?? k.b) <= 60))) return "unclear";
   return (last.score ?? 0) >= RULE.okAt ? "ok" : "unclear";
+}
+/** The checks as the page knew them at time T: a second look that had not come back yet counts as pending. */
+export function asOf(ticks: Tick[], T: number): Tick[] {
+  return ticks.filter((k) => (k.at ?? k.t) <= T).map((k) => ({ ...k, details: (k.details || []).map((d) => (d.look && (d.at ?? 0) > T ? { ...d, look: "pending" as const } : d)) }));
+}
+/** What the page showed while check i was the newest one, so a later answer never repaints an earlier mark. */
+export function shownAt(ticks: Tick[], i: number): State {
+  const next = ticks[i + 1];
+  return stateOf(next ? asOf(ticks.slice(0, i + 1), next.at ?? next.t) : ticks.slice(0, i + 1));
 }
 
 // Collects IRIS realtime events (continuous mode) as timed segments on the briefing's clock.
@@ -74,7 +86,7 @@ export function windowOf(detail: Detail, winSigned: string[]) {
 export const sameDetail = (a: Detail, b: Detail) => a.said.toLowerCase() === b.said.toLowerCase() && a.signed.toLowerCase() === b.signed.toLowerCase();
 export async function lookAgain(d: Detail, clip: Blob): Promise<{ verdict: "confirmed" | "cleared" | "unsure"; reading: string } | null> {
   try {
-    const f = new FormData(); f.set("item_said", d.said); f.set("item_signed", d.signed); f.set("clip", clip, "window.webm");
+    const f = new FormData(); f.set("judge", judgeCode()); f.set("item_said", d.said); f.set("item_signed", d.signed); f.set("clip", clip, "window.webm");
     const r = await fetch("/api/second-look", { method: "POST", body: f });
     return r.ok ? await r.json() : null;
   } catch { return null; }
