@@ -1,0 +1,264 @@
+{
+ "id": "time",
+ "video": "v/time.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "shot": 1,
+ "duration": 78,
+ "recorded": "2026-12-22T01:00:17Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   32.9,
+   "unclear"
+  ],
+  [
+   62.6,
+   "detail"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 32.739812,
+    "a": 0,
+    "b": 30,
+    "score": 60,
+    "reason": "Both convey an evacuation and packing essentials; no instruction is plainly reversed.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "6:00 PM",
+      "signed": "9:00 p. m.",
+      "look": "confirmed",
+      "a": 10,
+      "b": 20,
+      "reading": "You must leave home by 9:00 p.m. tonight.",
+      "at": 62.497587
+     },
+     {
+      "said": "Lincoln High School",
+      "signed": "Minnesota High School for the Deaf"
+     }
+    ],
+    "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+    "signed": "This is the response report for Centracare. You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+    "winSigned": [
+     "This is the response report for Centracare.",
+     "You must leave your home by 9:00 p. m. tonight.",
+     "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf."
+    ]
+   },
+   {
+    "t": 40,
+    "at": 43.069203,
+    "a": 10,
+    "b": 40,
+    "score": 85,
+    "reason": "Same evacuation message and key instructions; differing time and shelter details are ignored.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "6:00 PM",
+      "signed": "9:00 p. m.",
+      "look": "confirmed",
+      "a": 10,
+      "b": 20,
+      "reading": "You must leave home by 9:00 p.m. tonight.",
+      "at": 62.497587
+     },
+     {
+      "said": "Lincoln High School",
+      "signed": "Minnesota High School for the Deaf"
+     }
+    ],
+    "said": "Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight.",
+    "signed": "You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight.",
+    "winSigned": [
+     "You must leave your home by 9:00 p. m. tonight.",
+     "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+     "I will say it again: Zone must leave by 9 p. m. tonight."
+    ]
+   },
+   {
+    "t": 50,
+    "at": 52.492473,
+    "a": 20,
+    "b": 50,
+    "score": 75,
+    "reason": "Same evacuation message and key instructions; place and time differ, but no clear opposite.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "Lincoln High School",
+      "signed": "Minnesota High School for the Deaf"
+     },
+     {
+      "said": "6:00 PM",
+      "signed": "9 p. m.",
+      "look": "confirmed",
+      "a": 30,
+      "b": 40,
+      "reading": "I'll say it again, Zone, you have to leave by 9 p.m. tonight.",
+      "at": 78
+     }
+    ],
+    "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now.",
+    "signed": "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+    "winSigned": [
+     "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+     "I will say it again: Zone must leave by 9 p. m. tonight.",
+     "If you need a ride, call 311 now."
+    ]
+   },
+   {
+    "t": 60,
+    "at": 63.364379,
+    "a": 30,
+    "b": 60,
+    "score": 65,
+    "reason": "Same evacuation message and key instructions; omitted supplies and reader may misread details.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "6:00 PM",
+      "signed": "9 p. m.",
+      "look": "confirmed",
+      "a": 30,
+      "b": 40,
+      "reading": "I'll say it again, Zone, you have to leave by 9 p.m. tonight.",
+      "at": 78
+     }
+    ],
+    "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+    "signed": "I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+    "winSigned": [
+     "I will say it again: Zone must leave by 9 p. m. tonight.",
+     "If you need a ride, call 311 now.",
+     "Do not walk or drive through floodwaters."
+    ]
+   },
+   {
+    "t": 70,
+    "at": 72.383406,
+    "a": 40,
+    "b": 70,
+    "score": 75,
+    "reason": "It conveys the ride and floodwater warnings; the evacuation instruction is missing.",
+    "contradiction": false,
+    "details": [],
+    "said": "Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+    "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Understand?",
+    "winSigned": [
+     "If you need a ride, call 311 now.",
+     "Do not walk or drive through floodwaters.",
+     "Understand?"
+    ]
+   }
+  ],
+  "state": "detail",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "This is the response report for Centracare.",
+    "final": true,
+    "seen": 11.35265
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "You must leave your home by 9:00 p. m. tonight.",
+    "final": true,
+    "seen": 21.354834
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+    "final": true,
+    "seen": 31.52248
+   },
+   {
+    "start": 30,
+    "end": 40,
+    "text": "I will say it again: Zone must leave by 9 p. m. tonight.",
+    "final": true,
+    "seen": 41.351235
+   },
+   {
+    "start": 40,
+    "end": 50,
+    "text": "If you need a ride, call 311 now.",
+    "final": true,
+    "seen": 51.08093
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "text": "Do not walk or drive through floodwaters.",
+    "final": true,
+    "seen": 62.068902
+   },
+   {
+    "start": 60,
+    "end": 70,
+    "text": "Understand?",
+    "final": true,
+    "seen": 71.155601
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.96,
+    "text": "This is an evacuation order for the whole county."
+   },
+   {
+    "start": 8.1,
+    "end": 10.56,
+    "text": "Everyone in Zone A must leave home by 6:00 PM tonight."
+   },
+   {
+    "start": 16.92,
+    "end": 18.84,
+    "text": "The shelter at Lincoln High School is open now."
+   },
+   {
+    "start": 24.96,
+    "end": 27.12,
+    "text": "Bring your medicine, water, and important papers."
+   },
+   {
+    "start": 32.94,
+    "end": 33.96,
+    "text": "I will say it again."
+   },
+   {
+    "start": 33.9,
+    "end": 36.12,
+    "text": "Zone A must leave by 6:00 PM tonight."
+   },
+   {
+    "start": 42.84,
+    "end": 45.12,
+    "text": "If you need a ride, call 311 now."
+   },
+   {
+    "start": 51,
+    "end": 52.68,
+    "text": "Do not walk or drive through floodwater."
+   }
+  ]
+ }
+}

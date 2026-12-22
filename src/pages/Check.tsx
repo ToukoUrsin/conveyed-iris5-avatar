@@ -74,7 +74,7 @@ export default function Check() {
   // drag to draw the interpreter box
   const drag = useRef<{ x: number; y: number } | null>(null);
   function pos(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
-  (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, segments: live.segments(), saidLines: live.said() };
+  (window as any).__CHECK = { ticks: live.ticks, state: live.state, status: live.status, error: live.error || err, segments: live.segments(), saidLines: live.said(), events: live.events() };
   useEffect(() => { if (isRed(live.state)) navigator.vibrate?.([300, 120, 300]); }, [live.state]);
   const running = live.status === "live" || live.status === "connecting" || live.status === "waiting";
   const first = firstRed(live.ticks);

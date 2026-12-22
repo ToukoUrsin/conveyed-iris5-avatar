@@ -75,8 +75,27 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
     try {
       const info = await startSession(!!audio);
       const c = new SignSpeakCall(); call.current = c;
+      // one 10 s window is finished: open the next utterance at once, then score the last 30 s
+      const windowDone = (text: string) => {
+        // replay the frames signed while the last window was finishing
+        const gap = (performance.now() - stoppedAt.current) / 1000;
+        c.send({ type: "slr.start", preroll_frames: Math.min(150, Math.round(gap * 30) + 3) });
+        const w = pending.current.shift()!;
+        setSignedNow(text);
+        const signedW = text.trim(), seenAt = clockRef.current();
+        log.current.segs.set(String(w.a), { start: w.a, end: w.b, text: signedW, final: true, seen: seenAt });
+        const wins = log.current.list().filter((s) => s.end <= w.b + 0.01);
+        if (wins.length < RULE.block) return;
+        const blk = wins.slice(-RULE.block), a = blk[0].start, b = w.b;
+        const said = saidIn(saidLines(), a, b), winSigned = blk.map((s) => s.text), signed = winSigned.join(" ").trim();
+        scoreWindow(said, signed).then((r) => {
+          setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b));
+          // a wrong value only matters when the signing is otherwise on the message
+          if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(said, r.details, blk); else mark();
+        });
+      };
       c.onEvent = (e) => {
-        evlog.current.push({ type: e.type, at: clockRef.current(), text: e.text, state: e.state, segments: e.segments });
+        evlog.current.push({ type: e.type, at: clockRef.current(), text: e.text, state: e.state, segments: e.segments, code: e.code || e.error?.code, message: e.message || e.error?.message });
         if (e.type === "session.waiting") setStatus("waiting");
         if (e.type === "session.admitted") {
           setStatus("live"); c.send({ type: "slr.start" }); asrT0.current = clockRef.current(); log.current.t0 = clockRef.current(); nextWin.current = Math.floor(clockRef.current() / RULE.window) * RULE.window; recordWindow(nextWin.current);
@@ -84,31 +103,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
           onAdmitted?.();
         }
         if (e.type === "slr.transcript.delta") setSignedNow(e.text || "");
-        if (e.type === "slr.transcript.done") {
-          // reopen at once, replaying the frames signed while the last window was finishing
-          const gap = (performance.now() - stoppedAt.current) / 1000;
-          c.send({ type: "slr.start", preroll_frames: Math.min(150, Math.round(gap * 30) + 3) });
-          const w = pending.current.shift();
-          setSignedNow(e.text || "");
-          if (w) {
-            const signedW = (e.text || "").trim();
-            const seenAt = clockRef.current();
-            log.current.segs.set(String(w.a), { start: w.a, end: w.b, text: signedW, final: true, seen: seenAt });
-            const wins = log.current.list().filter((s) => s.end <= w.b + 0.01);
-            if (wins.length >= RULE.block) {
-              const blk = wins.slice(-RULE.block);
-              const a = blk[0].start, b = w.b;
-              const said = saidIn(saidLines(), a, b);
-              const signed = blk.map((s) => s.text).join(" ").trim();
-              const winSigned = blk.map((s) => s.text);
-              scoreWindow(said, signed).then((r) => {
-                setTicks((k) => [...k, { t: b, at: clockRef.current(), a, b, score: r.score, reason: r.reason, contradiction: r.contradiction, details: r.details, said, signed, winSigned }].sort((x, y) => x.b - y.b));
-                // a wrong value only matters when the signing is otherwise on the message
-                if ((r.score ?? 0) >= RULE.okAt && r.details?.length) secondLooks(said, r.details, blk); else mark();
-              });
-            }
-          }
-        }
+        if (e.type === "slr.transcript.done" && pending.current.length) windowDone(e.text || "");
         if (e.type === "asr.transcript.delta") {
           const segs = e.segments || [];
           const st = segs.length ? Math.min(...segs.map((s: any) => s.start)) : clockRef.current() - asrT0.current;
@@ -125,6 +120,8 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
       await c.open(info, video, audio);
       timer.current = window.setInterval(() => {
         if (performance.now() > stopAt.current && stopAt.current) { stop(); return; }
+        // with nobody in the picture IRIS can stay silent after slr.stop: after 6 s that window counts as "no signing", so an old green never stays up
+        if (pending.current.length && performance.now() - stoppedAt.current > 6000) { evlog.current.push({ type: "window.silent", at: clockRef.current() }); windowDone(""); }
         const t = clockRef.current();
         setSaidNow(saidIn(saidLines(), t - 4, t));
         const a = nextWin.current, b = a + RULE.window;

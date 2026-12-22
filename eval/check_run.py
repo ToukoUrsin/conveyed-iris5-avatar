@@ -15,7 +15,7 @@ async def one(ctx, job, out):
     bb = await pg.locator("video").first.bounding_box(); x, y, w, h = job["box"]
     await pg.mouse.move(bb["x"] + x * bb["width"], bb["y"] + y * bb["height"]); await pg.mouse.down()
     await pg.mouse.move(bb["x"] + (x + w) * bb["width"], bb["y"] + (y + h) * bb["height"], steps=10); await pg.mouse.up()
-    await pg.get_by_text("Start checking").click()
+    await pg.get_by_role("button", name="Start checking").click()
     t0 = time.time(); states = []; last = None
     while time.time() - t0 < dur + 120:
         c = await pg.evaluate("window.__CHECK && JSON.parse(JSON.stringify(window.__CHECK))")
@@ -29,6 +29,7 @@ async def one(ctx, job, out):
         if job.get("film"): await pg.screenshot(path=os.path.join(out, "film", f"{len(os.listdir(os.path.join(out, 'film'))):05d}_{time.time() - t0:07.2f}.jpg"), type="jpeg", quality=92); continue
         await asyncio.sleep(0.5)
     if job.get("shot"): await pg.screenshot(path=os.path.join(out, job["id"] + ".png"), full_page=True)
+    last["events"] = [e for e in last.get("events") or [] if "delta" not in e["type"]]
     json.dump({**job, "duration": dur, "recorded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "states": states, "final": last}, open(os.path.join(out, job["id"] + ".json"), "w"), indent=1)
     print(job["id"], states, "ticks", len(last["ticks"]), [t["score"] for t in last["ticks"]], [[(d["said"], d["signed"], d.get("look")) for d in t.get("details") or []] for t in last["ticks"]], last.get("error"), flush=True)
     await pg.close()

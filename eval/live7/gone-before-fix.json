@@ -1,0 +1,117 @@
+{
+ "id": "gone",
+ "video": "v/gone.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "shot": 1,
+ "duration": 62,
+ "recorded": "2026-12-22T00:58:27Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   34.5,
+   "ok"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 34.195176,
+    "a": 0,
+    "b": 30,
+    "score": 65,
+    "reason": "Same evacuation message and leave instruction; several details are missing or unreliable.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "whole county",
+      "signed": "Church of the Deaf"
+     }
+    ],
+    "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+    "signed": "This is an evacuation order for the Church of the Deaf. You must leave home by 6 p. m. tonight.",
+    "winSigned": [
+     "This is an evacuation order for the Church of the Deaf.",
+     "You must leave home by 6 p. m. tonight.",
+     ""
+    ]
+   }
+  ],
+  "state": "ok",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "This is an evacuation order for the Church of the Deaf.",
+    "final": true,
+    "seen": 12.036041
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "You must leave home by 6 p. m. tonight.",
+    "final": true,
+    "seen": 22.341455
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "",
+    "final": true,
+    "seen": 30.164341
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.96,
+    "text": "This is an evacuation order for the whole county."
+   },
+   {
+    "start": 8.1,
+    "end": 10.56,
+    "text": "Everyone in Zone A must leave home by 6:00 PM tonight."
+   },
+   {
+    "start": 16.98,
+    "end": 18.84,
+    "text": "The shelter at Lincoln High School is open now."
+   },
+   {
+    "start": 24.96,
+    "end": 27.12,
+    "text": "Bring your medicine, water, and important papers."
+   },
+   {
+    "start": 32.94,
+    "end": 34.02,
+    "text": "I will say it again."
+   },
+   {
+    "start": 33.96,
+    "end": 36.24,
+    "text": "Zone A must leave by 6:00 PM tonight."
+   },
+   {
+    "start": 42.96,
+    "end": 45.24,
+    "text": "If you need a ride, call 311 now."
+   },
+   {
+    "start": 51.06,
+    "end": 52.8,
+    "text": "Do not walk or drive through floodwater."
+   }
+  ]
+ }
+}
