@@ -1,0 +1,424 @@
+{
+ "id": "gone",
+ "video": "v/gone.mp4",
+ "box": [
+  0.559375,
+  0.1925925925925926,
+  0.4125,
+  0.6
+ ],
+ "duration": 62,
+ "recorded": "2026-12-22T01:35:31Z",
+ "states": [
+  [
+   0,
+   "listening"
+  ],
+  [
+   40.6,
+   "ok"
+  ],
+  [
+   50.4,
+   "nosign"
+  ]
+ ],
+ "final": {
+  "ticks": [
+   {
+    "t": 30,
+    "at": 40.476851,
+    "a": 0,
+    "b": 30,
+    "score": 60,
+    "reason": "Evacuation and 6 PM are conveyed; location and other details may be reader errors.",
+    "contradiction": false,
+    "details": [
+     {
+      "said": "the whole county",
+      "signed": "the Church of the Deaf"
+     }
+    ],
+    "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+    "signed": "This is an evacuation order for the Church of the Deaf. At 6 p. m. tonight.",
+    "winSigned": [
+     "This is an evacuation order for the Church of the Deaf.",
+     "At 6 p. m. tonight.",
+     ""
+    ]
+   },
+   {
+    "t": 40,
+    "at": 50.307253,
+    "a": 10,
+    "b": 40,
+    "score": 30,
+    "reason": "Only the time is recognized; no clear opposite instruction or safety fact is stated.",
+    "contradiction": false,
+    "details": [],
+    "said": "Everyone in Zone A must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight.",
+    "signed": "At 6 p. m. tonight.",
+    "winSigned": [
+     "At 6 p. m. tonight.",
+     "",
+     ""
+    ]
+   },
+   {
+    "t": 50,
+    "at": 60.053353,
+    "a": 20,
+    "b": 50,
+    "score": 0,
+    "reason": "No signing text was returned, so no message or opposite instruction is evident.",
+    "contradiction": false,
+    "details": [],
+    "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now.",
+    "signed": "",
+    "winSigned": [
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "t": 60,
+    "at": 62,
+    "a": 30,
+    "b": 60,
+    "score": 0,
+    "reason": "No signing text was returned, so no message or opposite instruction is evident.",
+    "contradiction": false,
+    "details": [],
+    "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 6:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+    "signed": "",
+    "winSigned": [
+     "",
+     "",
+     ""
+    ]
+   }
+  ],
+  "state": "nosign",
+  "status": "ended",
+  "error": "",
+  "segments": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "This is an evacuation order for the Church of the Deaf.",
+    "final": true,
+    "seen": 15.659241
+   },
+   {
+    "start": 10,
+    "end": 20,
+    "text": "At 6 p. m. tonight.",
+    "final": true,
+    "seen": 26.199064
+   },
+   {
+    "start": 20,
+    "end": 30,
+    "text": "",
+    "final": true,
+    "seen": 39.029889
+   },
+   {
+    "start": 30,
+    "end": 40,
+    "text": "",
+    "final": true,
+    "seen": 49.129079
+   },
+   {
+    "start": 40,
+    "end": 50,
+    "text": "",
+    "final": true,
+    "seen": 59.131281
+   },
+   {
+    "start": 50,
+    "end": 60,
+    "text": "",
+    "final": true,
+    "seen": 62
+   }
+  ],
+  "saidLines": [
+   {
+    "start": 2.04,
+    "end": 3.96,
+    "text": "This is an evacuation order for the whole county."
+   },
+   {
+    "start": 8.1,
+    "end": 10.56,
+    "text": "Everyone in Zone A must leave home by 6:00 PM tonight."
+   },
+   {
+    "start": 16.98,
+    "end": 18.84,
+    "text": "The shelter at Lincoln High School is open now."
+   },
+   {
+    "start": 24.96,
+    "end": 27.12,
+    "text": "Bring your medicine, water, and important papers."
+   },
+   {
+    "start": 32.94,
+    "end": 34.02,
+    "text": "I will say it again."
+   },
+   {
+    "start": 33.96,
+    "end": 36.24,
+    "text": "Zone A must leave by 6:00 PM tonight."
+   },
+   {
+    "start": 42.96,
+    "end": 45.24,
+    "text": "If you need a ride, call 311 now."
+   },
+   {
+    "start": 51.06,
+    "end": 52.8,
+    "text": "Do not walk or drive through floodwater."
+   }
+  ],
+  "events": [
+   {
+    "type": "session.created",
+    "at": 0
+   },
+   {
+    "type": "session.admitted",
+    "at": 0
+   },
+   {
+    "type": "slr.started",
+    "at": 0.052257
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 4.692943,
+    "text": "This is an evacuation order for the whole county.",
+    "segments": [
+     {
+      "end": 3.96,
+      "id": "seg_6d329a7af1c344beaa13fa184e7ebe35",
+      "start": 2.04,
+      "text": "This is an evacuation order for the whole county."
+     }
+    ]
+   },
+   {
+    "type": "slr.stopped",
+    "at": 11.31557
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 12.791529,
+    "text": "Everyone in Zone A must leave home by 6:00 PM tonight.",
+    "segments": [
+     {
+      "end": 10.56,
+      "id": "seg_f9c5a8a66eda4db39b2d3264b687af5a",
+      "start": 8.1,
+      "text": "Everyone in Zone A must leave home by 6:00 PM tonight."
+     }
+    ]
+   },
+   {
+    "type": "slr.transcript.done",
+    "at": 15.659241,
+    "text": "This is an evacuation order for the Church of the Deaf.",
+    "segments": [
+     {
+      "end": 8.8,
+      "id": "seg_25bda17b61ce4237bc718350b0580fb4",
+      "start": 0.3,
+      "text": "This is an evacuation order for the Church of the Deaf."
+     }
+    ]
+   },
+   {
+    "type": "usage.update",
+    "at": 15.690498
+   },
+   {
+    "type": "slr.started",
+    "at": 15.791882
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 19.633642,
+    "text": "The shelter at Lincoln High School is open now.",
+    "segments": [
+     {
+      "end": 18.84,
+      "id": "seg_2697c9e7e3ea4466b5c6e4582bf243fd",
+      "start": 16.98,
+      "text": "The shelter at Lincoln High School is open now."
+     }
+    ]
+   },
+   {
+    "type": "slr.stopped",
+    "at": 20.171194
+   },
+   {
+    "type": "slr.transcript.done",
+    "at": 26.199064,
+    "text": "At 6 p. m. tonight.",
+    "segments": [
+     {
+      "end": 0.667,
+      "id": "seg_bea6d21876dd45bb8c336d803bfd5900",
+      "start": 0.3,
+      "text": "At 6 p."
+     },
+     {
+      "end": 0.933,
+      "id": "seg_961510e24f54450583d6a8da5939b513",
+      "start": 0.833,
+      "text": "m."
+     },
+     {
+      "end": 6.267,
+      "id": "seg_10a75890e47d457f9d91ac4d4ae7f461",
+      "start": 4.3,
+      "text": "tonight."
+     }
+    ]
+   },
+   {
+    "type": "usage.update",
+    "at": 26.220068
+   },
+   {
+    "type": "slr.started",
+    "at": 26.330416
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 27.798253,
+    "text": "Bring your medicine, water, and important papers.",
+    "segments": [
+     {
+      "end": 27.12,
+      "id": "seg_061ea4ec0c38442384c2b0d6e2463909",
+      "start": 24.96,
+      "text": "Bring your medicine, water, and important papers."
+     }
+    ]
+   },
+   {
+    "type": "slr.stopped",
+    "at": 30.121719
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 36.311071,
+    "text": "I will say it again.",
+    "segments": [
+     {
+      "end": 34.02,
+      "id": "seg_7c2ea26f7b8c4341891ff6c4b6d9e20e",
+      "start": 32.94,
+      "text": "I will say it again."
+     }
+    ]
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 36.918206,
+    "text": "Zone A must leave by 6:00 PM tonight.",
+    "segments": [
+     {
+      "end": 36.24,
+      "id": "seg_e3bad1c4a09849d597f7c8334e7db16f",
+      "start": 33.96,
+      "text": "Zone A must leave by 6:00 PM tonight."
+     }
+    ]
+   },
+   {
+    "type": "window.silent",
+    "at": 39.029889
+   },
+   {
+    "type": "slr.started",
+    "at": 39.136515
+   },
+   {
+    "type": "slr.stopped",
+    "at": 40.13342
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 45.917423,
+    "text": "If you need a ride, call 311 now.",
+    "segments": [
+     {
+      "end": 45.24,
+      "id": "seg_9277784fac0446739af7b26c2b3ed890",
+      "start": 42.96,
+      "text": "If you need a ride, call 311 now."
+     }
+    ]
+   },
+   {
+    "type": "window.silent",
+    "at": 49.129079
+   },
+   {
+    "type": "slr.started",
+    "at": 49.231936
+   },
+   {
+    "type": "slr.stopped",
+    "at": 50.184691
+   },
+   {
+    "type": "asr.transcript.done",
+    "at": 53.497928,
+    "text": "Do not walk or drive through floodwater.",
+    "segments": [
+     {
+      "end": 52.8,
+      "id": "seg_38711a9e7ab44f1cb6e2796547199c47",
+      "start": 51.06,
+      "text": "Do not walk or drive through floodwater."
+     }
+    ]
+   },
+   {
+    "type": "window.silent",
+    "at": 59.131281
+   },
+   {
+    "type": "slr.started",
+    "at": 59.257102
+   },
+   {
+    "type": "slr.stopped",
+    "at": 60.198735
+   },
+   {
+    "type": "window.silent",
+    "at": 62
+   },
+   {
+    "type": "slr.started",
+    "at": 62
+   },
+   {
+    "type": "slr.stopped",
+    "at": 62
+   }
+  ]
+ }
+}

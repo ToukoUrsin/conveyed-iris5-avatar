@@ -1,0 +1,13 @@
+A speaker talks at a live briefing and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before. The reader leaves sentences out, changes their order and gets words wrong.
+
+Speaker text:
+"""{s}"""
+
+Reading of the interpreter's signing:
+"""{i}"""
+
+Someone claims that the signing tells people the opposite of what the speaker said. Check that claim.
+1. "signed": copy the one sentence of the reading that would be the opposite.
+2. "speaker_says_it_too": true if the speaker, anywhere in the text above, also says or allows what that sentence says. For example the speaker names two possible orders (stay inside, or leave) and the reading has only one of them, or has them in another order.
+3. "opposite": true only if that sentence plainly tells people to do what the speaker told them not to do, or not to do what the speaker told them to do, or states the reverse of a safety fact, and the speaker never says or allows it.
+Reply with JSON only: {"signed": "...", "speaker_says_it_too": true or false, "opposite": true or false}

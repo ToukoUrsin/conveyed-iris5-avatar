@@ -5,7 +5,8 @@ const ORD = "zeroth first second third fourth fifth sixth seventh eighth ninth t
 const NUM: Record<string, string> = Object.fromEntries([...WORDS.map((w, i) => [w, String(i)]), ...ORD.map((w, i) => [w, String(i)]), ["thirty", "30"], ["forty", "40"], ["fifty", "50"], ["sixty", "60"], ["seventy", "70"], ["eighty", "80"], ["ninety", "90"], ["noon", "12"], ["midnight", "12"]]);
 const DAYS = "monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december".split(" ");
 export function values(text: string): Set<string> {
-  const t = text.toLowerCase().replace(/([ap])\.?\s?m\b\.?/g, " $1m ").replace(/(\d):00\b/g, "$1").replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
+  // a number spelled digit by digit ("3-1-1") is one number
+  const t = text.toLowerCase().replace(/\b\d(?:-\d){2,}\b/g, (m) => m.replace(/-/g, "")).replace(/([ap])\.?\s?m\b\.?/g, " $1m ").replace(/(\d):00\b/g, "$1").replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
   const out = new Set<string>();
   for (const w of t.match(/[a-z0-9]+/g) || []) { const v = NUM[w] || w; if (/^\d+$/.test(v) || DAYS.includes(v) || v === "am" || v === "pm") out.add(v); }
   for (const m of t.matchAll(/\b(?:zones?|levels?|routes?|areas?|districts?|sections?)\s+([a-z])\b/g)) out.add("letter " + m[1]);

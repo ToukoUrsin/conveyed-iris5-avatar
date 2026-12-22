@@ -167,6 +167,19 @@ async function readJson(req: Request): Promise<any> {
   try { return t ? JSON.parse(t) : {}; } catch { throw Object.assign(new Error("body is not JSON"), { status: 400 }); }
 }
 
+// "Says the opposite" needs a second opinion, word for word eval/prompt_opposite.txt: a speaker who names two possible orders
+// (stay inside, or leave) must not raise it when the reading holds only one of them.
+const PROMPT_OPPOSITE = "A speaker talks at a live briefing and an ASL interpreter interprets. An automatic sign-language reader produced an English reading of the signing over about 30 seconds. The speaker text covers the same 30 seconds plus a few seconds before. The reader leaves sentences out, changes their order and gets words wrong.\n\nSpeaker text:\n\"\"\"{s}\"\"\"\n\nReading of the interpreter's signing:\n\"\"\"{i}\"\"\"\n\nSomeone claims that the signing tells people the opposite of what the speaker said. Check that claim.\n1. \"signed\": copy the one sentence of the reading that would be the opposite.\n2. \"speaker_says_it_too\": true if the speaker, anywhere in the text above, also says or allows what that sentence says. For example the speaker names two possible orders (stay inside, or leave) and the reading has only one of them, or has them in another order.\n3. \"opposite\": true only if that sentence plainly tells people to do what the speaker told them not to do, or not to do what the speaker told them to do, or states the reverse of a safety fact, and the speaker never says or allows it.\nReply with JSON only: {\"signed\": \"...\", \"speaker_says_it_too\": true or false, \"opposite\": true or false}";
+async function plainlyOpposite(said: string, signed: string): Promise<boolean> {
+  const r = await fetch(LLM_BASE + "/chat/completions", {
+    method: "POST",
+    headers: { authorization: "Bearer " + LLM_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ model: LLM_MODEL, temperature: 0, messages: [{ role: "system", content: PROMPT_SYSTEM }, { role: "user", content: PROMPT_OPPOSITE.replace("{s}", () => said.slice(0, 3000)).replace("{i}", () => signed.slice(0, 3000)) }] }),
+  }).catch(() => null);
+  if (!r || !r.ok) return false;
+  const j: any = await r.json().catch(() => ({}));
+  try { const p = JSON.parse(((j.choices?.[0]?.message?.content || "").match(/\{[\s\S]*\}/) || ["{}"])[0]); return !!p.opposite && !p.speaker_says_it_too; } catch { return false; }
+}
 async function score(said: string, signed: string) {
   const key = createHash("sha256").update(said + "\u0000" + signed).digest("hex");
   if (scoreCache.has(key)) return { ...scoreCache.get(key), cached: true };
@@ -182,6 +195,7 @@ async function score(said: string, signed: string) {
   const text = j.choices?.[0]?.message?.content || "";
   let out: any = { score: null, reason: "unreadable score", contradiction: false };
   try { const jm = text.match(/\{[\s\S]*\}/); const p = JSON.parse(jm ? jm[0] : text); out = { score: Math.max(0, Math.min(100, Number(p.score))), contradiction: !!p.contradiction, reason: String(p.why || "").slice(0, 140) }; } catch {}
+  if (out.contradiction) out.contradiction = await plainlyOpposite(said, iris);
   if (out.score !== null) scoreCache.set(key, out);
   if (scoreCache.size > 5000) scoreCache.clear();
   return out;
