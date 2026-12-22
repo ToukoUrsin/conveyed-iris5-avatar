@@ -16,11 +16,11 @@ export function realWords(state: State, tick: Tick) {
   return hit && hit.length <= 260 ? hit : lastSentences(tick.said);
 }
 const TITLE: Partial<Record<State, string>> = {
-  alarm: "The signing is not the official's message.", nosign: "The official is talking and nobody is signing.",
-  reversal: "The signing says the opposite of the official.", detail: "One detail does not match what the official said.",
+  alarm: "The signing and the official do not match. Check.", nosign: "The official is talking and nobody is signing.",
+  reversal: "The signing says the opposite of the official.", detail: "One detail does not match. Check.",
 };
 
-// For the Deaf viewer: what the official really said, in English and in ASL, the moment the interpreter cannot be trusted.
+// For the Deaf viewer: what the official really said, in English and in ASL, the moment the two do not match.
 // A recorded run has its ASL clip ready; a live check asks Sign-Speak's avatar to sign the official's own words.
 export function RealMessage({ state, tick, clip }: { state: State; tick: Tick; clip?: { text: string; video: string } }) {
   const text = clip?.text || realWords(state, tick);

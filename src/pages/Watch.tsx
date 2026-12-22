@@ -36,15 +36,17 @@ export default function Watch() {
 
   return (
     <Shell active="/">
-      <section className="grid items-end gap-6 pt-2 pb-7 sm:pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <h1 className="pt-2 text-[37px] font-bold leading-[1.04] tracking-tight sm:pt-6 sm:text-[44px] md:text-[56px] lg:text-[68px]"><span className="block">The official says leave by 6.</span> <span className="block">The signing says <span className="text-bad">9.</span></span></h1>
+      <section className="grid items-start gap-6 pt-4 pb-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
-          <h1 className="text-[40px] font-bold leading-[1.02] tracking-tight sm:text-[54px]">When the interpreter is wrong, get the real message.</h1>
-          <p className="mt-4 max-w-[60ch] text-lg text-[#4b4f55]">For Deaf viewers of emergency briefings. Some mistakes you can see. A wrong evacuation time you cannot. Conveyed reads the interpreter with Sign-Speak IRIS 5, hears the official, and usually turns red in about a minute when the two do not match. Then it shows you what was really said, in English and ASL.</p>
+          <p className="max-w-[60ch] text-lg text-[#4b4f55]">A Deaf viewer can't hear the 6. An official who doesn't sign can't read the 9. Conveyed reads the signing with Sign-Speak IRIS 5, hears the official, and usually turns red in about a minute when the two do not match. Then the viewer gets what was really said, in English and ASL.</p>
+// a line about videos and results that are no longer used was taken out
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="mt-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide the ASL" : "This page in ASL"}</button>
           {asl && <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="mt-3 block w-full max-w-sm rounded-2xl" aria-label="This page in ASL, by Sign-Speak's avatar" />}
           {asl && <p className="mt-1 text-sm text-mute">Signed by Sign-Speak's avatar. No fluent signer has checked it yet.</p>}
         </div>
         <figure className="rounded-2xl bg-white p-5 shadow-sm">
+          <p className="mb-2 text-sm font-semibold text-mute">A real case: Hurricane Irma, 2017</p>
           <blockquote className="text-xl font-semibold leading-snug">“I asked other people if the hurricane was actually headed straight for us. I had no idea.”</blockquote>
           <figcaption className="mt-2 text-[15px] leading-snug text-[#4b4f55]">Julie Beacham-Hooie, a deaf resident of Bradenton, Florida, after her county's 2017 Hurricane Irma briefing was signed by a man who was not a qualified interpreter. <a className="underline" href="https://weather.com/news/news/sign-language-pizza-bear-monster-irma" target="_blank" rel="noreferrer">The Weather Channel, 18 Sept 2017</a>. She has no connection to Conveyed.</figcaption>
         </figure>
