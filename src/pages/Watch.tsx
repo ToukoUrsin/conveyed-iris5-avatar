@@ -86,7 +86,7 @@ export default function Watch() {
         </section>
       )}
       <section className="mt-14 grid gap-4 sm:grid-cols-3">
-        {[["/check", "Check a broadcast", "Share the tab, open a video, or point your phone at the TV. Works on any briefing with an interpreter on screen."], ["/report", "Report it in ASL", "Sign what you saw. IRIS 5 writes the English, you edit it, and email it to the office that held the briefing."], ["/be", "Sign it yourself", "Turn on your camera and interpret a hurricane advisory. Stay on message, or try to fool it."]].map(([h, a, b]) => (
+        {[["/check", "Check a broadcast", "Share the tab, open a video, or use your camera. For any briefing that shows the interpreter; sign reading still makes mistakes."], ["/report", "Report it in ASL", "Sign what you saw. IRIS 5 writes the English, you edit it, and email it to the office that held the briefing."], ["/be", "Sign it yourself", "Turn on your camera and interpret a hurricane advisory. Stay on message, or try to fool it."]].map(([h, a, b]) => (
           <a key={h} href={h} className="rounded-2xl bg-white p-5 shadow-sm hover:shadow-md"><div className="text-xl font-bold">{a}</div><p className="mt-1 text-[15px] leading-snug text-[#4b4f55]">{b}</p></a>))}
       </section>
     </Shell>
