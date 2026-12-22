@@ -21,7 +21,7 @@ export default function How() {
           <h2 className="mt-10 text-2xl font-semibold">When it turns red</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-lg">
             <li><b>Not conveying:</b> two checks in a row find another subject or nonsense.</li>
-            <li><b>Says the opposite:</b> two checks in a row find an instruction reversed, such as "stay home" for "evacuate".</li>
+            <li><b>Says the opposite:</b> two checks in a row find an instruction reversed, such as "stay home" for "evacuate", and a second question agrees each time.</li>
             <li><b>Detail does not match:</b> two separate readings give the same different number, time, date or zone.</li>
             <li><b>No signing:</b> the official talks for 20 seconds and nobody signs.</li>
           </ul>
