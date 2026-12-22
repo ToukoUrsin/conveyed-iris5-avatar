@@ -37,14 +37,14 @@ export function RealMessage({ state, tick, clip }: { state: State; tick: Tick; c
   return (
     <section role="alert" className="overflow-hidden rounded-3xl bg-bad text-white shadow-lg">
       <p className="px-5 pt-4 text-lg font-semibold sm:px-6">{TITLE[state] || TITLE.alarm}</p>
-      <div className={"grid items-start gap-4 p-5 pt-3 sm:p-6 sm:pt-3 " + (url ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)]" : "")}>
+      <div className={"grid items-start gap-4 p-5 pt-3 sm:p-6 sm:pt-3 " + (url ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,200px)]" : "")}>
         <div>
           <h2 className="text-base font-semibold text-white/85">What was really said</h2>
           <p className={"mt-1 font-bold leading-tight " + (text.length > 110 ? "text-xl sm:text-[21px]" : "text-2xl sm:text-[28px]")}>{text}</p>
           {!url && <button onClick={sign} disabled={busy} className="mt-4 rounded-full bg-white px-5 py-2.5 text-base font-semibold text-bad disabled:opacity-70">{busy ? "Signing it, about 15 seconds" : "Show it in ASL"}</button>}
           {err && <p className="mt-2 text-base">{err}</p>}
         </div>
-        {url && <figure className="overflow-hidden rounded-2xl bg-paper text-ink"><video src={url} autoPlay loop muted playsInline controls className="block aspect-square w-full object-cover" aria-label="The official's words in ASL" /><figcaption className="px-3 py-1.5 text-sm">In ASL, by Sign-Speak's avatar. Not checked by a fluent signer.</figcaption></figure>}
+        {url && <figure className="overflow-hidden rounded-2xl bg-paper text-ink lg:flex lg:items-center xl:block"><video src={url} autoPlay loop muted playsInline controls className="block aspect-square w-full object-cover lg:w-[190px] xl:w-full" aria-label="The official's words in ASL" /><figcaption className="px-3 py-1.5 text-sm">In ASL, by Sign-Speak's avatar. Not checked by a fluent signer.</figcaption></figure>}
       </div>
     </section>
   );
