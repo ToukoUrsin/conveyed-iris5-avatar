@@ -22,6 +22,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   const evlog = useRef<any[]>([]);
   const pending = useRef<{ a: number; b: number }[]>([]);
   const stoppedAt = useRef(0);
+  const silent = useRef("");   // the last window that was closed without an answer
   // the last few 10 s windows as small video clips, kept in memory only, for a second look at a wrong detail
   const clips = useRef<Map<number, Promise<Blob>>>(new Map());
   const rec = useRef<{ a: number; r: MediaRecorder } | null>(null);
@@ -70,7 +71,7 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
   }, []);
 
   const start = useCallback(async (video: MediaStreamTrack, audio?: MediaStreamTrack | null, onAdmitted?: () => void) => {
-    evlog.current = []; pending.current = []; clips.current = new Map(); looked.current = []; track.current = video; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
+    evlog.current = []; pending.current = []; silent.current = ""; clips.current = new Map(); looked.current = []; track.current = video; setError(""); setTicks([]); setSignedNow(""); setSaidNow(""); log.current = new SignedLog(); asr.current = new Map();
     setStatus("connecting");
     try {
       const info = await startSession(!!audio);
@@ -103,7 +104,11 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
           onAdmitted?.();
         }
         if (e.type === "slr.transcript.delta") setSignedNow(e.text || "");
-        if (e.type === "slr.transcript.done" && pending.current.length) windowDone(e.text || "");
+        if (e.type === "slr.transcript.done") {
+          const late = silent.current && log.current.segs.get(silent.current);
+          if (late && !pending.current.length) { late.text = (e.text || "").trim(); silent.current = ""; }   // it came after all: the next checks use it
+          else if (pending.current.length) { silent.current = ""; windowDone(e.text || ""); }
+        }
         if (e.type === "asr.transcript.delta") {
           const segs = e.segments || [];
           const st = segs.length ? Math.min(...segs.map((s: any) => s.start)) : clockRef.current() - asrT0.current;
@@ -120,8 +125,9 @@ export function useLive(opts: { clock: () => number; script?: Line[] }) {
       await c.open(info, video, audio);
       timer.current = window.setInterval(() => {
         if (performance.now() > stopAt.current && stopAt.current) { stop(); return; }
-        // with nobody in the picture IRIS can stay silent after slr.stop: after 6 s that window counts as "no signing", so an old green never stays up
-        if (pending.current.length && performance.now() - stoppedAt.current > 6000) { evlog.current.push({ type: "window.silent", at: clockRef.current() }); windowDone(""); }
+        // with nobody in the picture IRIS can stay silent after slr.stop: after 9 s that window counts as "no signing", so an old green never stays up
+        // (answers for real signing took 3.7 s in the middle and 8.3 s at most in our recorded runs)
+        if (pending.current.length && performance.now() - stoppedAt.current > 9000) { evlog.current.push({ type: "window.silent", at: clockRef.current() }); silent.current = String(pending.current[0].a); windowDone(""); }
         const t = clockRef.current();
         setSaidNow(saidIn(saidLines(), t - 4, t));
         const a = nextWin.current, b = a + RULE.window;
