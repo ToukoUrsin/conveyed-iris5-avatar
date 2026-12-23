@@ -6,7 +6,7 @@ Conveyed is for Deaf viewers of emergency briefings. It reads the ASL on screen 
 
 The 6 and the 9 are an exercise we wrote, signed by an avatar. All our results are from avatar signers: in 12 live runs something was wrong, and 9 turned red ([all results](#measured)).
 
-Live: **https://hk-iris-5-hackathon.fly.dev** (no sign-up; desktop Chrome or Edge for live checks). Film: (2:14) FILM_B_URL
+Live: **https://hk-iris-5-hackathon.fly.dev** (no sign-up; desktop Chrome or Edge for live checks). Film: (2:14) https://youtu.be/y_4vNTnfBKQ
 
 ## A real case
 "I asked other people if the hurricane was actually headed straight for us. I had no idea." That is Julie Beacham-Hooie, a deaf resident of Bradenton, Florida, in [The Weather Channel, 18 Sept 2017](https://weather.com/news/news/sign-language-pizza-bear-monster-irma). Her county's Hurricane Irma evacuation briefing had been signed by a man who was not a qualified interpreter. One line of his signing was reported as "Pizza want you are. Need be bear monster." Another deaf resident, Phyllis Corvett, said: "It was a life and death thing."

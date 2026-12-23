@@ -46,7 +46,8 @@ Part B is a clear weakness: an evacuation order and a hurricane advisory are bot
 `check_run.py` plays a video through the Check page, `make_runs.py` writes the Watch page's runs, `make_numbers.py` writes public/media/numbers.json.
 
 ## What is not here
-// a line about videos and results that are no longer used was taken out
-// a line about videos and results that are no longer used was taken out
+While we built Conveyed we also tried it on other people's videos: How2Sign, whose licence does not allow commercial use, recordings of real briefings, and messages
+US agencies published. The alarm thresholds were chosen on How2Sign on 20 Dec 2026, and some rules were changed after runs on the agency messages. We had not
 asked the people signing in any of them. So those videos, the readings of their signing and every result from them are out of the entry and out of this
-repository's history, and we quote none of those results. Some early commit messages and texts were removed or shortened for the same reason; dates are unchanged.
+repository's history, and we quote none of those results. In older commits those files are missing, lines that named them are replaced by a note, and some messages are shortened. Dates are unchanged, and
+those commits may not build.
