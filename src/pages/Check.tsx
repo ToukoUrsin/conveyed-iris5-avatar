@@ -94,7 +94,7 @@ export default function Check() {
           Open a video file<input type="file" accept="video/*" className="hidden" disabled={running} onChange={(e) => e.target.files?.[0] && useFile(e.target.files[0])} />
         </label>
       </div>
-// a line about videos and results that are no longer used was taken out
+      <p className="mb-3 text-[15px] text-[#4b4f55]">Nothing on? Try the live check on a sample: <button disabled={running} onClick={() => useSample("right", { x: 0.559, y: 0.193, w: 0.4125, h: 0.6 })} className="font-semibold text-ink underline decoration-2 underline-offset-4">an order signed right</button> or <button disabled={running} onClick={() => useSample("time", { x: 0.559, y: 0.193, w: 0.4125, h: 0.6 })} className="font-semibold text-ink underline decoration-2 underline-offset-4">the same order with one wrong time</button>. The box is already drawn. Press Start checking.</p>
       <div ref={wrap} className="relative touch-none select-none overflow-hidden rounded-3xl bg-black shadow-lg"
         onPointerDown={(e) => { if (src === "none" || running) return; drag.current = pos(e); }}
         onPointerMove={(e) => { if (!drag.current) return; const p = pos(e), a = drag.current; setBox({ x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.max(0.05, Math.abs(p.x - a.x)), h: Math.max(0.05, Math.abs(p.y - a.y)) }); }}

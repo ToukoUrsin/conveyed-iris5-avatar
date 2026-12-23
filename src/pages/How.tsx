@@ -31,8 +31,8 @@ export default function How() {
           <p className="mt-2 max-w-[65ch] text-lg leading-relaxed">It does not replace interpreters, and it does not grade them. It says that two things do not match, so that someone checks. Sign reading makes mistakes: it misses details that were left out, and it can miss a headshake that means "no". Green means no problem was found, not that the interpreting is good. The avatar is a stopgap for the minutes when nobody on screen is signing the message, and no fluent signer has checked its ASL. No Deaf person has tested Conveyed yet.</p>
           <h2 className="mt-10 text-2xl font-semibold">What is on the Watch page</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-lg">
-// a line about videos and results that are no longer used was taken out
-            <li>Every failing signer is Sign-Speak's avatar, following a script we wrote for the test. No real interpreter is shown failing.</li>
+            <li>No real person signs here. Every signer is Sign-Speak's avatar, following a script we wrote for the test. We tried earlier versions on published videos of real signers too. We had not asked the people in them, so those videos and every result from them are left out.</li>
+            <li>Real: the hurricane advisory (US National Hurricane Center), the photo of Irma (NASA) and the words reporters printed from the 2017 briefing. The Zone A order is an exercise. The voices are Sign-Speak text to speech.</li>
             <li>Every run was recorded through the live Check page. Conveyed keeps no video or sound. Sign-Speak receives them to answer, under its own terms.</li>
           </ul>
         </div>

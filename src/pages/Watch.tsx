@@ -40,7 +40,7 @@ export default function Watch() {
       <section className="grid items-start gap-6 pt-4 pb-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <p className="max-w-[60ch] text-lg text-[#4b4f55]">A Deaf viewer can't hear the 6. An official who doesn't sign can't read the 9. Conveyed reads the signing with Sign-Speak IRIS 5, hears the official, and usually turns red in about a minute when the two do not match. Then the viewer gets what was really said, in English and ASL.</p>
-// a line about videos and results that are no longer used was taken out
+          <p className="mt-3 max-w-[66ch] text-[15px] leading-snug text-[#4b4f55]">The 6 and the 9 are an exercise, signed by an avatar. All our results are from avatar signers: in 12 live runs something was wrong, and 9 turned red. It missed an advisory with every instruction reversed. <a className="underline" href="/how">How we measured</a></p>
           <button onClick={() => setAsl(!asl)} aria-expanded={asl} className="mt-3 text-base font-semibold underline decoration-2 underline-offset-4">{asl ? "Hide the ASL" : "This page in ASL"}</button>
           {asl && <video src="/media/asl-intro.mp4" autoPlay controls playsInline className="mt-3 block w-full max-w-sm rounded-2xl" aria-label="This page in ASL, by Sign-Speak's avatar" />}
           {asl && <p className="mt-1 text-sm text-mute">Signed by Sign-Speak's avatar. No fluent signer has checked it yet.</p>}

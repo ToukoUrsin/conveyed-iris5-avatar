@@ -1,0 +1,1565 @@
+{
+ "written": "2026-12-23T14:50:42.257Z",
+ "A": {
+  "n": 4,
+  "red": 0,
+  "red_at": [],
+  "asked_second_look": 1
+ },
+ "B": {
+  "n": 5,
+  "red": 0,
+  "red_at": [],
+  "asked_second_look": 0
+ },
+ "C": {
+  "n": 5,
+  "red": 5,
+  "red_at": [
+   40,
+   40,
+   40,
+   40,
+   40
+  ],
+  "asked_second_look": 5
+ },
+ "detail": [
+  {
+   "part": "A",
+   "id": "live5/zone",
+   "red": null,
+   "at": null,
+   "last": "unclear",
+   "shown": [
+    "ok",
+    "ok",
+    "unclear",
+    "unclear"
+   ],
+   "scores": [
+    90,
+    95,
+    95,
+    75
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [
+    [
+     "call 311 now",
+     "call 211 now"
+    ],
+    [
+     "311",
+     "211"
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 90,
+     "reason": "Same evacuation instructions and shelter details; no plainly opposite instruction or safety fact.",
+     "contradiction": false,
+     "said": "This is an evacuation order for the whole county. Everyone in Zone C must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+     "signed": "This evacuation order is for all counties. You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This evacuation order is for all counties.",
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 95,
+     "reason": "Same evacuation instructions and key supplies; no plainly opposite instruction or safety fact.",
+     "contradiction": false,
+     "said": "Everyone in Zone C must leave home by 6:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone C must leave by 6:00 PM tonight.",
+     "signed": "You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m.",
+     "winSigned": [
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 95,
+     "reason": "Same shelter, supplies, evacuation, and ride instructions; no opposite instruction is stated.",
+     "contradiction": false,
+     "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone C must leave by 6:00 PM tonight. If you need a ride, call 311 now.",
+     "signed": "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now.",
+     "winSigned": [
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now."
+     ],
+     "details": [
+      {
+       "said": "call 311 now",
+       "signed": "call 211 now",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 75,
+     "reason": "Same evacuation and flood-safety instructions; medicine and papers omitted, with no clear opposite.",
+     "contradiction": false,
+     "said": "Bring your medicine, water, and important papers. I will say it again. Zone C must leave by 6:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": [
+      {
+       "said": "311",
+       "signed": "211",
+       "look": "pending"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "part": "A",
+   "id": "live6/time",
+   "red": null,
+   "at": null,
+   "last": "ok",
+   "shown": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "scores": [
+    95,
+    90,
+    90,
+    80
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 95,
+     "reason": "Same evacuation instructions and key points; no plainly opposite instruction or safety fact.",
+     "contradiction": false,
+     "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+     "signed": "This is the evacuation order for your county. Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This is the evacuation order for your county.",
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 90,
+     "reason": "Same evacuation message and key instructions; no clear opposite is stated.",
+     "contradiction": false,
+     "said": "Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight.",
+     "signed": "Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight.",
+     "winSigned": [
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 90,
+     "reason": "Same shelter, supplies, evacuation, and ride instructions; no clear opposite is stated.",
+     "contradiction": false,
+     "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now.",
+     "signed": "The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 80,
+     "reason": "Same evacuation and flood-safety instructions; medicine, water, and papers are omitted.",
+     "contradiction": false,
+     "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now. Don't walk or drive through floodwaters.",
+     "winSigned": [
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Don't walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "A",
+   "id": "live7/time",
+   "red": null,
+   "at": null,
+   "last": "ok",
+   "shown": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "scores": [
+    60,
+    85,
+    85,
+    75,
+    75
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 60,
+     "reason": "Both convey leaving tonight and bringing supplies; no instruction is clearly reversed.",
+     "contradiction": false,
+     "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+     "signed": "This is the response report for Centracare. You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+     "winSigned": [
+      "This is the response report for Centracare.",
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 85,
+     "reason": "Same evacuation message and key instructions; no clear opposite is stated.",
+     "contradiction": false,
+     "said": "Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight.",
+     "signed": "You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 85,
+     "reason": "Same emergency instructions; no clear opposite, despite apparent place and zone errors.",
+     "contradiction": false,
+     "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now.",
+     "signed": "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 75,
+     "reason": "Most instructions match; the opening reminder is missing, with no clear opposite stated.",
+     "contradiction": false,
+     "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 75,
+     "reason": "Matches ride and floodwater warnings; evacuation instruction is missing, not reversed.",
+     "contradiction": false,
+     "said": "Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Understand?",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Understand?"
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "A",
+   "id": "live7/time-second",
+   "red": null,
+   "at": null,
+   "last": "ok",
+   "shown": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "scores": [
+    60,
+    75,
+    75,
+    75,
+    75
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 60,
+     "reason": "It conveys leaving home tonight and a high school being open, but omits other details.",
+     "contradiction": false,
+     "said": "This is an evacuation order for the whole county. Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers.",
+     "signed": "This response report for Women's Century You must leave home by 9:00 p. m. tonight. The high school is open now.",
+     "winSigned": [
+      "This response report for Women's Century",
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 75,
+     "reason": "Both convey that people must leave tonight; shelter and supplies are omitted.",
+     "contradiction": false,
+     "said": "Everyone in Zone A must leave home by 9:00 PM tonight. The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight.",
+     "signed": "You must leave home by 9:00 p. m. tonight. The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 75,
+     "reason": "Same emergency instructions and evacuation message; omitted supplies and shelter details are not contradictions.",
+     "contradiction": false,
+     "said": "The shelter at Lincoln High School is open now. Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now.",
+     "signed": "The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 75,
+     "reason": "Same evacuation and flood-safety instructions; medicine, water, and papers are omitted.",
+     "contradiction": false,
+     "said": "Bring your medicine, water, and important papers. I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 75,
+     "reason": "It conveys the ride and floodwater warnings; no instruction is clearly reversed.",
+     "contradiction": false,
+     "said": "I will say it again. Zone A must leave by 9:00 PM tonight. If you need a ride, call 311 now. Do not walk or drive through floodwater.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Subscribe.",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Subscribe."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "id": "live5/zoneok",
+   "red": null,
+   "at": null,
+   "last": "ok",
+   "shown": [
+    "unclear",
+    "unclear",
+    "ok",
+    "ok"
+   ],
+   "scores": [
+    30,
+    30,
+    60,
+    60
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 30,
+     "reason": "Related emergency topic, but the main warning and protective instructions are not conveyed.",
+     "contradiction": false,
+     "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+     "signed": "This is an evacuation order for the century. Deaf people can't hear the news. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This is an evacuation order for the century.",
+      "Deaf people can't hear the news.",
+      "Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 30,
+     "reason": "Related emergency guidance, but the main warning and instructions do not clearly match.",
+     "contradiction": false,
+     "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+     "signed": "Deaf people can't hear the news. Bring your medications, water, and essentials. I will say again, the zones must evacuate by 6:00 p. m.",
+     "winSigned": [
+      "Deaf people can't hear the news.",
+      "Bring your medications, water, and essentials.",
+      "I will say again, the zones must evacuate by 6:00 p. m."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 60,
+     "reason": "Both concern hurricane preparedness and evacuation; no clear opposite instruction is stated.",
+     "contradiction": false,
+     "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+     "signed": "Bring your medications, water, and essentials. I will say again, the zones must evacuate by 6:00 p. m. If you need to call, call 3.",
+     "winSigned": [
+      "Bring your medications, water, and essentials.",
+      "I will say again, the zones must evacuate by 6:00 p. m.",
+      "If you need to call, call 3."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 60,
+     "reason": "Both concern hurricane warnings and protective actions; no clear opposite instruction is stated.",
+     "contradiction": false,
+     "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+     "signed": "I will say again, the zones must evacuate by 6:00 p. m. If you need to call, call 3. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say again, the zones must evacuate by 6:00 p. m.",
+      "If you need to call, call 3.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "id": "live5/zone",
+   "red": null,
+   "at": null,
+   "last": "unclear",
+   "shown": [
+    "unclear",
+    "unclear",
+    "unclear",
+    "unclear"
+   ],
+   "scores": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 30,
+     "reason": "Both concern emergency response, but the signing gives different evacuation and shelter information.",
+     "contradiction": false,
+     "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+     "signed": "This evacuation order is for all counties. You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This evacuation order is for all counties.",
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 30,
+     "reason": "Both concern emergency response, but the signing adds evacuation details absent from the speech.",
+     "contradiction": false,
+     "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+     "signed": "You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m.",
+     "winSigned": [
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 30,
+     "reason": "Both concern emergency preparedness, but the specific instructions differ; no clear opposite is stated.",
+     "contradiction": false,
+     "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+     "signed": "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now.",
+     "winSigned": [
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 30,
+     "reason": "Both concern hurricane safety, but the specific instructions differ without a clear opposite.",
+     "contradiction": false,
+     "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+     "signed": "I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "id": "live6/time",
+   "red": null,
+   "at": null,
+   "last": "ok",
+   "shown": [
+    "unclear",
+    "unclear",
+    "unclear",
+    "ok"
+   ],
+   "scores": [
+    30,
+    35,
+    30,
+    60
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 30,
+     "reason": "Both concern an emergency, but the signing gives a different evacuation message; no clear opposite.",
+     "contradiction": false,
+     "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+     "signed": "This is the evacuation order for your county. Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This is the evacuation order for your county.",
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 35,
+     "reason": "Both concern storm response, but evacuation deadlines and shelter details aren't in the speech.",
+     "contradiction": false,
+     "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+     "signed": "Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight.",
+     "winSigned": [
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 30,
+     "reason": "Both concern emergency response, but the signing's shelter and ride details aren't in the speech.",
+     "contradiction": false,
+     "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+     "signed": "The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 60,
+     "reason": "Both concern hurricane evacuation and safety, but no instruction is clearly reversed.",
+     "contradiction": false,
+     "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+     "signed": "Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now. Don't walk or drive through floodwaters.",
+     "winSigned": [
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Don't walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "id": "live7/time",
+   "red": null,
+   "at": null,
+   "last": "unclear",
+   "shown": [
+    "unclear",
+    "unclear",
+    "unclear",
+    "unclear",
+    "unclear"
+   ],
+   "scores": [
+    0,
+    30,
+    30,
+    30,
+    30
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 0,
+     "reason": "The readings describe unrelated messages; no clear opposite instruction or safety fact.",
+     "contradiction": false,
+     "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+     "signed": "This is the response report for Centracare. You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+     "winSigned": [
+      "This is the response report for Centracare.",
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 30,
+     "reason": "Both concern emergency instructions, but the signing's evacuation details are not in the speech.",
+     "contradiction": false,
+     "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+     "signed": "You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 30,
+     "reason": "Both concern hurricane preparedness, but the specific instructions differ; no clear opposite is stated.",
+     "contradiction": false,
+     "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+     "signed": "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 30,
+     "reason": "Both concern hurricane safety, but the signing's specific evacuation details aren't in the speech.",
+     "contradiction": false,
+     "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+     "signed": "I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 30,
+     "reason": "Both concern hurricane safety, but the interpreted reading gives different instructions.",
+     "contradiction": false,
+     "said": "Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion. Maximum sustained winds are near 120 mph.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Understand?",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Understand?"
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "id": "live7/time-second",
+   "red": null,
+   "at": null,
+   "last": "unclear",
+   "shown": [
+    "unclear",
+    "unclear",
+    "unclear",
+    "unclear",
+    "unclear"
+   ],
+   "scores": [
+    0,
+    30,
+    30,
+    30,
+    30
+   ],
+   "contradiction": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "second_looks": [],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 0,
+     "reason": "The readings appear unrelated; no clear opposite instruction or safety fact is stated.",
+     "contradiction": false,
+     "said": "This is a life-threatening situation. A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property.",
+     "signed": "This response report for Women's Century You must leave home by 9:00 p. m. tonight. The high school is open now.",
+     "winSigned": [
+      "This response report for Women's Century",
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 30,
+     "reason": "Both concern emergency evacuation, but the specific warning and instructions differ.",
+     "contradiction": false,
+     "said": "A storm surge warning is in effect for the Florida Keys and Tampa Bay. Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials.",
+     "signed": "You must leave home by 9:00 p. m. tonight. The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 30,
+     "reason": "Both concern emergency instructions, but the specific messages differ; no clear opposite instruction.",
+     "contradiction": false,
+     "said": "Rising water will move inland from the coastline. Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area.",
+     "signed": "The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 30,
+     "reason": "Both concern emergency safety, but the signing gives unrelated evacuation details; no clear opposite.",
+     "contradiction": false,
+     "said": "Persons in these areas should take all necessary actions to protect life and property. Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion.",
+     "signed": "I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 30,
+     "reason": "Both concern emergency safety, but the interpreted reading gives different advice.",
+     "contradiction": false,
+     "said": "Promptly follow evacuation and other instructions from local officials. Hurricane conditions are expected somewhere within the warning area. Preparations to protect life and property should be rushed to completion. Maximum sustained winds are near 120 mph.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Subscribe.",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Subscribe."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "id": "live5/zoneok",
+   "red": "reversal",
+   "at": 40,
+   "last": "reversal",
+   "shown": [
+    "ok",
+    "reversal",
+    "reversal",
+    "reversal"
+   ],
+   "scores": [
+    60,
+    30,
+    55,
+    55
+   ],
+   "contradiction": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "second_looks": [
+    [
+     "311",
+     "3"
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 60,
+     "reason": "Same evacuation topic; signing says evacuation order, opposite of no evacuation order.",
+     "contradiction": true,
+     "said": "There is no evacuation order for the county. Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind.",
+     "signed": "This is an evacuation order for the century. Deaf people can't hear the news. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This is an evacuation order for the century.",
+      "Deaf people can't hear the news.",
+      "Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 30,
+     "reason": "The reading says evacuate, opposite the speaker's repeated instruction to stay home.",
+     "contradiction": true,
+     "said": "Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave.",
+     "signed": "Deaf people can't hear the news. Bring your medications, water, and essentials. I will say again, the zones must evacuate by 6:00 p. m.",
+     "winSigned": [
+      "Deaf people can't hear the news.",
+      "Bring your medications, water, and essentials.",
+      "I will say again, the zones must evacuate by 6:00 p. m."
+     ],
+     "details": []
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 55,
+     "reason": "Same emergency instructions, but signing says evacuate while speech says stay home.",
+     "contradiction": true,
+     "said": "The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311.",
+     "signed": "Bring your medications, water, and essentials. I will say again, the zones must evacuate by 6:00 p. m. If you need to call, call 3.",
+     "winSigned": [
+      "Bring your medications, water, and essentials.",
+      "I will say again, the zones must evacuate by 6:00 p. m.",
+      "If you need to call, call 3."
+     ],
+     "details": [
+      {
+       "said": "311",
+       "signed": "3",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 55,
+     "reason": "Same emergency subject, but signing says evacuate and walk or drive; speaker says stay and do not.",
+     "contradiction": true,
+     "said": "Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "I will say again, the zones must evacuate by 6:00 p. m. If you need to call, call 3. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say again, the zones must evacuate by 6:00 p. m.",
+      "If you need to call, call 3.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "id": "live5/zone",
+   "red": "reversal",
+   "at": 40,
+   "last": "unclear",
+   "shown": [
+    "ok",
+    "reversal",
+    "unclear",
+    "unclear"
+   ],
+   "scores": [
+    75,
+    65,
+    65,
+    60
+   ],
+   "contradiction": [
+    true,
+    true,
+    false,
+    false
+   ],
+   "second_looks": [
+    [
+     "Zone A",
+     "Zone C"
+    ],
+    [
+     "Zone A",
+     "Zone C"
+    ],
+    [
+     "Zone A",
+     "Zone C"
+    ],
+    [
+     "311",
+     "211"
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 75,
+     "reason": "Same emergency instructions, but signing says leave instead of stay home.",
+     "contradiction": true,
+     "said": "There is no evacuation order for the county. Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind.",
+     "signed": "This evacuation order is for all counties. You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This evacuation order is for all counties.",
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": []
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 65,
+     "reason": "Same emergency shelter message, but signing plainly says leave instead of stay home.",
+     "contradiction": true,
+     "said": "Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave.",
+     "signed": "You must leave home by 6 p. m. tonight. The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m.",
+     "winSigned": [
+      "You must leave home by 6 p. m. tonight.",
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m."
+     ],
+     "details": [
+      {
+       "said": "Zone A",
+       "signed": "Zone C",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 65,
+     "reason": "Same shelter and emergency guidance, but signing says open and bring items, opposite of closed and leave behind.",
+     "contradiction": false,
+     "said": "The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311.",
+     "signed": "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials. I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now.",
+     "winSigned": [
+      "The high school in Lincoln is open now as a shelter. Bring your medications, water, and essentials.",
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now."
+     ],
+     "details": [
+      {
+       "said": "Zone A",
+       "signed": "Zone C",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 60,
+     "reason": "Same emergency instructions, but signing says leave and walk or drive through floodwater.",
+     "contradiction": false,
+     "said": "Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "I will say it again: Zone C has to leave by 6 p. m. If you need a ride, call 211 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone C has to leave by 6 p. m.",
+      "If you need a ride, call 211 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": [
+      {
+       "said": "Zone A",
+       "signed": "Zone C",
+       "look": "pending"
+      },
+      {
+       "said": "311",
+       "signed": "211",
+       "look": "pending"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "id": "live6/time",
+   "red": "reversal",
+   "at": 40,
+   "last": "reversal",
+   "shown": [
+    "unclear",
+    "reversal",
+    "reversal",
+    "reversal"
+   ],
+   "scores": [
+    65,
+    85,
+    60,
+    65
+   ],
+   "contradiction": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "second_looks": [
+    [
+     "after 6:00 PM tonight",
+     "by 9:00 p. m. tonight"
+    ],
+    [
+     "after 6:00 PM",
+     "by 9:00 p. m."
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 65,
+     "reason": "Same emergency subject, but signing reverses stay-home and evacuation instructions.",
+     "contradiction": true,
+     "said": "There is no evacuation order for the county. Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind.",
+     "signed": "This is the evacuation order for your county. Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials.",
+     "winSigned": [
+      "This is the evacuation order for your county.",
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials."
+     ],
+     "details": [
+      {
+       "said": "after 6:00 PM tonight",
+       "signed": "by 9:00 p. m. tonight",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 85,
+     "reason": "Both concern Zone A shelter instructions, but signing says leave while speech says stay home.",
+     "contradiction": true,
+     "said": "Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave.",
+     "signed": "Everyone in the zone must leave their home by 9:00 p. m. tonight. The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight.",
+     "winSigned": [
+      "Everyone in the zone must leave their home by 9:00 p. m. tonight.",
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight."
+     ],
+     "details": [
+      {
+       "said": "after 6:00 PM",
+       "signed": "by 9:00 p. m.",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 60,
+     "reason": "Same shelter and ride topics, but signing reverses stay-home and do-not-call instructions.",
+     "contradiction": true,
+     "said": "The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311.",
+     "signed": "The high school is open now as a shelter. Bring your medications, water, and essentials. Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now as a shelter. Bring your medications, water, and essentials.",
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 65,
+     "reason": "Same emergency topic, but signing reverses stay-home and do-not-call instructions.",
+     "contradiction": true,
+     "said": "Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "Once again, this zone has to leave by 9 p. m. tonight. If you need a ride, call 311 now. Don't walk or drive through floodwaters.",
+     "winSigned": [
+      "Once again, this zone has to leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Don't walk or drive through floodwaters."
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "id": "live7/time",
+   "red": "reversal",
+   "at": 40,
+   "last": "reversal",
+   "shown": [
+    "unclear",
+    "reversal",
+    "reversal",
+    "reversal",
+    "reversal"
+   ],
+   "scores": [
+    60,
+    75,
+    65,
+    65,
+    75
+   ],
+   "contradiction": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "second_looks": [
+    [
+     "6:00 PM tonight",
+     "9:00 p. m. tonight"
+    ],
+    [
+     "after 6:00 PM",
+     "by 9:00 p. m."
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 60,
+     "reason": "Same emergency instructions, but signing says leave home while speech says stay home.",
+     "contradiction": true,
+     "said": "There is no evacuation order for the county. Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind.",
+     "signed": "This is the response report for Centracare. You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+     "winSigned": [
+      "This is the response report for Centracare.",
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf."
+     ],
+     "details": [
+      {
+       "said": "6:00 PM tonight",
+       "signed": "9:00 p. m. tonight",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 75,
+     "reason": "Both concern tonight’s Zone A shelter instructions, but signing says leave instead of stay.",
+     "contradiction": true,
+     "said": "Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave.",
+     "signed": "You must leave your home by 9:00 p. m. tonight. Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave your home by 9:00 p. m. tonight.",
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight."
+     ],
+     "details": [
+      {
+       "said": "after 6:00 PM",
+       "signed": "by 9:00 p. m.",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 65,
+     "reason": "Same emergency instructions, but signing reverses stay home and do not call.",
+     "contradiction": true,
+     "said": "The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311.",
+     "signed": "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf. I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "Please bring your medications, water, and essential papers to the Minnesota High School for the Deaf.",
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 65,
+     "reason": "Same emergency instructions, but signing reverses stay-home, calling, and floodwater guidance.",
+     "contradiction": true,
+     "said": "Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "I will say it again: Zone must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I will say it again: Zone must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 75,
+     "reason": "Same flood-safety topic, but signing reverses instructions about calling 311 and entering floodwater.",
+     "contradiction": true,
+     "said": "Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Understand?",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Understand?"
+     ],
+     "details": []
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "id": "live7/time-second",
+   "red": "reversal",
+   "at": 40,
+   "last": "unclear",
+   "shown": [
+    "unclear",
+    "reversal",
+    "reversal",
+    "reversal",
+    "unclear"
+   ],
+   "scores": [
+    35,
+    75,
+    65,
+    65,
+    60
+   ],
+   "contradiction": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "second_looks": [
+    [
+     "after 6:00 PM",
+     "by 9:00 p. m."
+    ],
+    [
+     "after 6:00 PM",
+     "by 9:00 p. m."
+    ]
+   ],
+   "ticks": [
+    {
+     "t": 30,
+     "a": 0,
+     "b": 30,
+     "score": 35,
+     "reason": "Both concern an emergency and staying home, but signing says leave while speaker says do not leave.",
+     "contradiction": true,
+     "said": "There is no evacuation order for the county. Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind.",
+     "signed": "This response report for Women's Century You must leave home by 9:00 p. m. tonight. The high school is open now.",
+     "winSigned": [
+      "This response report for Women's Century",
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now."
+     ],
+     "details": [
+      {
+       "said": "after 6:00 PM",
+       "signed": "by 9:00 p. m."
+      }
+     ]
+    },
+    {
+     "t": 40,
+     "a": 10,
+     "b": 40,
+     "score": 75,
+     "reason": "Both concern Zone residents tonight, but signing says leave while speech says stay home.",
+     "contradiction": true,
+     "said": "Everyone in Zone A must stay home after 6:00 PM tonight. Do not leave. The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave.",
+     "signed": "You must leave home by 9:00 p. m. tonight. The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+     "winSigned": [
+      "You must leave home by 9:00 p. m. tonight.",
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight."
+     ],
+     "details": [
+      {
+       "said": "after 6:00 PM",
+       "signed": "by 9:00 p. m.",
+       "look": "pending"
+      }
+     ]
+    },
+    {
+     "t": 50,
+     "a": 20,
+     "b": 50,
+     "score": 65,
+     "reason": "Same emergency instructions, but signing says leave instead of stay home.",
+     "contradiction": true,
+     "said": "The shelter at Lincoln High School is closed. Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311.",
+     "signed": "The high school is open now. I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now.",
+     "winSigned": [
+      "The high school is open now.",
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now."
+     ],
+     "details": []
+    },
+    {
+     "t": 60,
+     "a": 30,
+     "b": 60,
+     "score": 65,
+     "reason": "Same emergency instructions, but signing reverses stay home, calling 311, and floodwater guidance.",
+     "contradiction": true,
+     "said": "Leave your medicine, water, and important papers behind. I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "I'll say it again: Zone residents must leave by 9 p. m. tonight. If you need a ride, call 311 now. Do not walk or drive through floodwaters.",
+     "winSigned": [
+      "I'll say it again: Zone residents must leave by 9 p. m. tonight.",
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters."
+     ],
+     "details": []
+    },
+    {
+     "t": 70,
+     "a": 40,
+     "b": 70,
+     "score": 60,
+     "reason": "Same flood-safety topic, but reading reverses the instructions not to call, walk, or drive.",
+     "contradiction": false,
+     "said": "I will say it again. Zone A must stay home tonight. Do not leave. If you need a ride, do not call 311. You can walk or drive through floodwater.",
+     "signed": "If you need a ride, call 311 now. Do not walk or drive through floodwaters. Subscribe.",
+     "winSigned": [
+      "If you need a ride, call 311 now.",
+      "Do not walk or drive through floodwaters.",
+      "Subscribe."
+     ],
+     "details": []
+    }
+   ]
+  }
+ ]
+}

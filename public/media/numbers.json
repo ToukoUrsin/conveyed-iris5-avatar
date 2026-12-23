@@ -1,0 +1,19 @@
+{
+ "live_wrong": 12,
+ "live_red": 9,
+ "live_right": 1,
+ "right_pairs": 4,
+ "right_red": 0,
+ "other_n": 5,
+ "other_red": 0,
+ "opposite_n": 5,
+ "opposite_red": 5,
+ "lines": [
+  "12 live runs with something wrong: 9 turned red. All three runs with 9 p.m. signed for 6 p.m. did, about a minute in.",
+  "Missed: an advisory signed with every instruction reversed. \"Zone C\" for \"Zone A\" got only an amber note. An empty picture stayed green until we fixed that; the four runs after the fix turned red in 47 to 51 seconds.",
+  "One live run was signed right. It stayed green.",
+  "Recorded signing against changed speech: 4 pairs that say the same, none red. 5 pairs that say the opposite, 5 red. 5 evacuation orders against a hurricane advisory, none red: two messages about the same kind of emergency can look alike to it.",
+  "One false alarm about a detail: \"3-1-1\" was taken for another number than \"311\". Fixed since."
+ ],
+ "method": "Every signer here is Sign-Speak's avatar, following a script we wrote, so this is a small test on synthetic signing. It does not tell how often Conveyed would be wrong with real interpreters. The runs were made while we built the page; eval/README.md lists each one. No fluent signer has checked the avatar's ASL."
+}
